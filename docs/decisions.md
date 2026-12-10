@@ -135,6 +135,17 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
   - **gitleaks** no CI para detectar segredos versionados por engano.
 - **Consequências:** ferramentas padrão do ecossistema, sem dependências pesadas.
 
+## D-019 · Banco de dados: ambientes, schema inicial e testes
+
+- **Data:** 2026-12-10 · **Status:** Aprovada
+- **Ambientes:** PostgreSQL **local** para desenvolvimento e testes automáticos; PostgreSQL **temporário** no CI (GitHub Actions); **Neon** somente em homologação e produção, com as connection strings configuradas direto no Railway. Motivo: nenhuma credencial real passa pela sessão de desenvolvimento nem pelo GitHub; testes rápidos, isolados e sem custo. O código usa o mesmo driver (`@prisma/adapter-pg`) em todos os ambientes.
+- **Versões:** Prisma **7.10.1** e `@prisma/adapter-pg` 7.10.1, fixadas. O npm já publica o Prisma 8 (release candidate) como `latest`; o adaptador do Better Auth 1.7.30 aceita Prisma 5, 6 e 7.
+- **Schema:** todas as tabelas do MVP criadas na migration inicial (15 tabelas). Tabelas de sessão/conta do Better Auth serão adicionadas na Etapa 3.
+- **Ajustes ao modelo de `architecture.md`:** removido `Business.stage` (o estágio já é a fase de cada jornada — evita dado duplicado); adicionado `Listing.titleOptions` (RN-09 prevê opções de título).
+- **Testes de banco:** `prisma migrate deploy` antes da suíte e limpeza dos dados entre testes pelo próprio código, apenas em banco cujo nome contém "test" e que seja diferente do banco da aplicação. O `prisma migrate reset` não é usado: o Prisma bloqueia esse comando quando executado por assistentes de IA, e a proteção é mantida.
+- **Isolamento:** `src/lib/user-scope.ts` define o tipo `UserId` (só criado a partir da sessão), o filtro `ownedBy(userId, id)` e as verificações `requireFound`/`requireAffected`, que respondem 404. Alterações e exclusões usam `updateMany`/`deleteMany` com `ownedBy`.
+- **Conveniência local:** `docker-compose.yml` opcional com PostgreSQL 16 (bancos `mgai_dev` e `mgai_test`).
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

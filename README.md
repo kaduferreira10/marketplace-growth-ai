@@ -2,7 +2,7 @@
 
 Plataforma SaaS que usa inteligência artificial para orientar empreendedores iniciantes a começar e desenvolver negócios na **Shopee** e no **Mercado Livre**, funcionando como um estrategista digital pessoal: diagnóstico, jornada por etapas, estrategista de IA com memória do negócio, gerador de anúncios, calculadora de precificação e planejador.
 
-> **Status:** Etapa 1 — Fundação. Estrutura técnica pronta; funcionalidades do produto a partir das próximas etapas.
+> **Status:** Etapa 2 — Banco de dados. Estrutura técnica e banco prontos; funcionalidades do produto a partir das próximas etapas.
 
 ## Documentação
 
@@ -23,11 +23,13 @@ React · Vite · TypeScript · Tailwind CSS · TanStack Query · Hono (Node.js) 
 
 ## Como executar
 
-Requisitos: Node.js 22+ e pnpm 10.
+Requisitos: Node.js 22+, pnpm 10 e PostgreSQL 16 (local ou via Docker).
 
 ```bash
-pnpm install
-cp .env.example .env   # opcional nesta etapa
+docker compose up -d   # PostgreSQL local (ou use um PostgreSQL 16 próprio com os bancos mgai_dev e mgai_test)
+cp .env.example .env   # valores apontam para o PostgreSQL local
+pnpm install           # também gera o cliente Prisma
+pnpm db:migrate        # aplica as migrations no banco de desenvolvimento
 pnpm dev               # http://localhost:5173
 ```
 

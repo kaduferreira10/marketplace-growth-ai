@@ -1,8 +1,9 @@
 # Dependências
 node_modules/
 
-# Builds
+# Builds e código gerado
 dist/
+apps/api/src/generated/
 *.tsbuildinfo
 
 # Variáveis de ambiente (nunca versionar)

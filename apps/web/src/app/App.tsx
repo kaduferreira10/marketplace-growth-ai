@@ -7,14 +7,19 @@ import { api } from '../lib/api';
 
 async function fetchHealth() {
   const res = await api.health.$get();
-  if (!res.ok) throw new Error('API indisponível');
+  // 503 também traz o corpo com o estado do banco.
+  if (!res.ok && res.status !== 503) throw new Error('API indisponível');
   return res.json();
 }
 
 /** Página provisória da Etapa 1 — confirma que frontend e API estão integrados. */
 export function App() {
   const health = useQuery({ queryKey: ['health'], queryFn: fetchHealth });
-  const status = health.isPending ? 'loading' : health.isError ? 'error' : 'ok';
+  const status = health.isPending
+    ? 'loading'
+    : health.isError || health.data.status !== 'ok'
+      ? 'error'
+      : 'ok';
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-5 py-10">

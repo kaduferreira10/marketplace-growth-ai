@@ -99,4 +99,17 @@ Ao final, apresentar: o que foi feito, arquivos criados/alterados, testes execut
 
 Antes de concluir qualquer etapa: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 
-Migrations e scripts administrativos serão adicionados nas próximas etapas.
+### Banco de dados
+
+| Comando           | O que faz                                                                 |
+| ----------------- | ------------------------------------------------------------------------- |
+| `pnpm db:migrate` | Cria/aplica migrations no banco de desenvolvimento (`prisma migrate dev`) |
+| `pnpm db:deploy`  | Aplica migrations pendentes sem criar novas (homologação/produção)        |
+| `pnpm db:studio`  | Abre o Prisma Studio                                                      |
+
+- O cliente Prisma é gerado automaticamente no `pnpm install` (`apps/api/src/generated`, não versionado).
+- Os testes exigem `TEST_DATABASE_URL` (banco exclusivo, nome com "test"); os dados desse banco são apagados a cada teste.
+- Nunca usar `prisma migrate reset` nem comandos destrutivos em bancos que não sejam de teste sem autorização explícita.
+- Acesso a dados do usuário: sempre `ownedBy(userId, id)` + `requireFound`/`requireAffected` (`apps/api/src/lib/user-scope.ts`).
+
+Scripts administrativos serão adicionados nas próximas etapas.

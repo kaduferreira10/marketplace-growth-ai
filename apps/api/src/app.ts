@@ -5,21 +5,32 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 
+export interface AppDeps {
+  /** Verifica se o banco responde. */
+  checkDatabase: () => Promise<boolean>;
+}
+
 export interface AppOptions {
   /** Caminho absoluto do build do frontend. Quando informado, o servidor também entrega a SPA. */
   webDistPath?: string;
 }
 
 /** Rotas sob `/api`. O tipo é exportado para o cliente RPC do frontend. */
-export function createApiRoutes() {
-  return new Hono().get('/health', (c) =>
-    c.json<HealthResponse>({ status: 'ok', timestamp: new Date().toISOString() }),
-  );
+export function createApiRoutes(deps: AppDeps) {
+  return new Hono().get('/health', async (c) => {
+    const databaseOk = await deps.checkDatabase();
+    const body: HealthResponse = {
+      status: databaseOk ? 'ok' : 'degraded',
+      database: databaseOk ? 'ok' : 'error',
+      timestamp: new Date().toISOString(),
+    };
+    return c.json(body, databaseOk ? 200 : 503);
+  });
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;
 
-export function createApp(options: AppOptions = {}) {
+export function createApp(deps: AppDeps, options: AppOptions = {}) {
   const app = new Hono();
 
   app.use(
@@ -40,7 +51,7 @@ export function createApp(options: AppOptions = {}) {
     }),
   );
 
-  app.route('/api', createApiRoutes());
+  app.route('/api', createApiRoutes(deps));
 
   // Rotas de API inexistentes respondem JSON, nunca a SPA.
   app.all('/api/*', (c) =>

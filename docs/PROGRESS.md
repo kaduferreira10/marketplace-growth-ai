@@ -4,52 +4,62 @@
 
 ## Estado atual
 
-**Etapa 1 — Fundação: concluída (aguardando revisão).** Próxima: Etapa 2 — Banco de dados.
+**Etapa 2 — Banco de dados: concluída (aguardando revisão).** Próxima: Etapa 3 — Autenticação.
 
 ## Etapas concluídas
 
-| Etapa                       | Data       | Resumo                                                              |
-| --------------------------- | ---------- | ------------------------------------------------------------------- |
-| 0 — Documentação e decisões | 2026-12-10 | Documentos do projeto, decisões D-001 a D-016 aprovadas             |
-| 1 — Fundação                | 2026-12-10 | Monorepo, ferramentas, CI, rota de saúde, página inicial provisória |
+| Etapa                       | Data       | Commit               | Resumo                                                              |
+| --------------------------- | ---------- | -------------------- | ------------------------------------------------------------------- |
+| 0 — Documentação e decisões | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                       |
+| 1 — Fundação                | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória         |
+| 2 — Banco de dados          | 2026-12-10 | _a registrar_        | Prisma 7, schema completo do MVP, isolamento, testes com banco real |
 
-## Etapa 1 — Fundação
+## Etapa 2 — Banco de dados
 
 ### Realizado
 
-- Monorepo pnpm com `apps/api`, `apps/web` e `packages/shared`; TypeScript estrito (6.0 — ver D-018).
-- **API (Hono em Node.js):** rota `GET /api/health`; cabeçalhos de segurança (CSP, HSTS, `X-Frame-Options`, `nosniff`); 404 em JSON para rotas de API inexistentes; tratamento central de erros com mensagem genérica; variáveis de ambiente validadas com Zod (o erro lista só os nomes, nunca os valores); entrega do build do frontend em produção com fallback da SPA.
-- **Frontend (React + Vite + Tailwind + TanStack Query):** página provisória mobile-first que consulta a API pelo cliente tipado do Hono (`hono/client`); tokens de design (visual neutro, D-017); componentes base `Button`, `Card` e `StatusBadge`.
-- **Compartilhado:** enum de marketplaces e schema da resposta de saúde.
-- **Qualidade:** ESLint, Prettier, Vitest; CI no GitHub Actions (formatação, lint, tipos, testes, build) e verificação de segredos com gitleaks.
-- `.gitignore` (bloqueia `.env`), `.env.example` (sem valores sensíveis).
-- Documentação: decisões D-017 e D-018, plano de uso do Railway em D-008, comandos no `CLAUDE.md`, instruções no `README.md`.
+- Prisma **7.10.1** e driver `@prisma/adapter-pg` 7.10.1 (versões fixadas — D-019).
+- **Schema completo do MVP** (`apps/api/prisma/schema.prisma`): 15 tabelas e 16 enums, conforme `architecture.md`; `userId` indexado em todas as tabelas do usuário; exclusão em cascata a partir de `User`; restrições únicas (um negócio por usuário, uma jornada por marketplace); dinheiro em centavos e percentuais em pontos-base.
+- **Migration inicial** `20261210214028_init`, aplicada no banco local de desenvolvimento.
+- **Conexão** (`src/lib/prisma.ts`) e `DATABASE_URL` validada na inicialização — o servidor não sobe sem ela.
+- **Isolamento** (`src/lib/user-scope.ts`): tipo `UserId`, filtro `ownedBy`, `requireFound`/`requireAffected` com 404.
+- **`/api/health`** informa o estado do banco (`200 ok` ou `503 degraded`), sem detalhes internos; a página provisória mostra "Indisponível" quando o banco falha.
+- **Testes com banco real** em banco exclusivo de testes, protegido contra uso de outro banco (o nome deve conter "test" e ser diferente do da aplicação).
+- **CI:** PostgreSQL temporário para os testes.
+- `docker-compose.yml` opcional para PostgreSQL local; `.env.example` atualizado; comandos `db:migrate`, `db:deploy`, `db:studio`.
+- Documentação: D-019, `architecture.md` (ambientes e ajustes do modelo), `roadmap.md`, `CLAUDE.md`, `README.md`.
 
 ### Testes realizados
 
-| Verificação                                                                                                                   | Resultado                 |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `pnpm test` — 12 testes (shared 4, api 8)                                                                                     | ✅ passou                 |
-| `pnpm typecheck` (3 pacotes)                                                                                                  | ✅ passou                 |
-| `pnpm lint`                                                                                                                   | ✅ sem problemas          |
-| `pnpm format:check`                                                                                                           | ✅ passou                 |
-| `pnpm build` (web + api)                                                                                                      | ✅ passou                 |
-| Servidor de produção: `/api/health` 200; `/minha-jornada` entrega a SPA; `/api/x` 404 JSON; cabeçalhos de segurança presentes | ✅ verificado com curl    |
-| `pnpm start` executado a partir da raiz                                                                                       | ✅ entrega frontend e API |
-| `pnpm dev`: proxy do Vite para a API                                                                                          | ✅ verificado             |
-| Navegador (Chromium) em iPhone 13 e desktop: página carrega, status "Conectado", nenhum erro no console (CSP compatível)      | ✅ verificado             |
-| CI no GitHub Actions e gitleaks                                                                                               | ⏳ executa após o push    |
+| Verificação                                                                                                               | Resultado                                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm test` — 27 testes (shared 4, api 23)                                                                                | ✅ passou                                                             |
+| Migrations criam exatamente as 15 tabelas previstas                                                                       | ✅                                                                    |
+| Restrições: 1 negócio por usuário, 1 jornada por marketplace                                                              | ✅                                                                    |
+| Exclusão do usuário remove todos os seus dados e preserva os de outro usuário                                             | ✅                                                                    |
+| Exclusão de fornecedor mantém o produto sem vínculo                                                                       | ✅                                                                    |
+| **Acesso cruzado:** B não lê, não altera e não exclui dados de A (404); A acessa os próprios                              | ✅                                                                    |
+| **Teste do teste:** com o filtro de dono removido de propósito, os 3 testes de acesso cruzado falharam; código restaurado | ✅                                                                    |
+| Proteção do banco de testes (ausente, igual ao da aplicação, nome sem "test")                                             | ✅                                                                    |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                          | ✅                                                                    |
+| Servidor de produção: banco ligado → 200; banco desligado → 503 sem detalhes; religado → 200                              | ✅ verificado com curl                                                |
+| Servidor sem `DATABASE_URL` recusa iniciar (mensagem só com o nome da variável)                                           | ✅                                                                    |
+| Instalação do zero gera o cliente Prisma automaticamente                                                                  | ✅                                                                    |
+| `docker-compose.yml`                                                                                                      | ⚠️ sintaxe validada; não executado (Docker indisponível nesta sessão) |
+| CI da Etapa 1 (commit `8d0a609`): lint, tipos, testes, build e gitleaks                                                   | ✅ passou                                                             |
+| CI desta etapa                                                                                                            | ⏳ executa após o push                                                |
 
 ### Problemas pendentes
 
-1. `docs/product-requirements.md` ainda não está no repositório; adicionar e conferir se o conteúdo é idêntico ao texto analisado.
+1. `docs/product-requirements.md` ainda não está no repositório.
 2. Itens **[A DEFINIR]** em `business-rules.md` (limites numéricos, prazo de reverificação de taxas, ciclo de contagem de limites, limite diário de segurança).
 3. Modelos de IA por papel: definir após testes de custo (Etapa 8).
-4. Rate limit ainda não implementado (previsto para as Etapas 3 e 11).
-5. Testes de componentes do frontend ainda não configurados; avaliar na Etapa 4, quando houver telas com lógica.
+4. Rate limit ainda não implementado (Etapas 3 e 11).
+5. Testes de componentes do frontend: avaliar na Etapa 4.
+6. Neon ainda não configurado (previsto para a homologação, Etapa 12).
 
 ## Próxima tarefa recomendada
 
-**Etapa 2 — Banco de dados:** Prisma 7, conexão com o Neon (branches de desenvolvimento e teste), schema inicial e migrations.
+**Etapa 3 — Autenticação:** Better Auth (tabelas de sessão/conta), cadastro, login, logout, verificação de e-mail e recuperação de senha com Resend, middleware de sessão, rotas protegidas e telas de autenticação.
 
-**Necessário do responsável antes da Etapa 2:** criar um projeto no Neon e fornecer as connection strings (com pooling e direta) **por um canal seguro** — nunca no chat nem no repositório. Será explicado como fazer no início da etapa.
+**Necessário do responsável na Etapa 3:** conta no Resend. Para os testes, os e-mails serão simulados (nenhum envio real); a chave do Resend só será necessária para envio real, configurada fora do chat.

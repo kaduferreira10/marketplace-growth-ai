@@ -1,0 +1,431 @@
+// Schema do banco — Marketplace Growth AI
+// Referência: docs/architecture.md (seção 5) e docs/business-rules.md.
+//
+// Convenções:
+// - Todas as tabelas de dados do usuário têm `userId` indexado e são apagadas em cascata com o usuário.
+// - Valores monetários em centavos (Int). Percentuais em pontos-base (Int; 1% = 100).
+// - IDs não sequenciais (cuid).
+// - Tabelas de sessão/conta do Better Auth serão adicionadas na Etapa 3.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Marketplace {
+  SHOPEE
+  MERCADO_LIVRE
+}
+
+enum SalesExperience {
+  NEVER_SOLD
+  SOLD_A_LITTLE
+  SELLS_REGULARLY
+}
+
+enum JourneyPhase {
+  DISCOVERY
+  PLANNING
+  BUILDING
+  LAUNCH
+  OPTIMIZATION
+  GROWTH
+}
+
+enum TaskStatus {
+  TODO
+  DOING
+  DONE
+  SKIPPED
+}
+
+enum TaskSource {
+  TEMPLATE
+  AI
+  USER
+}
+
+enum PlanItemKind {
+  GOAL
+  INVESTMENT
+  DECISION
+}
+
+enum PlanItemStatus {
+  ACTIVE
+  DONE
+  CANCELED
+}
+
+enum ProductStatus {
+  IDEA
+  VALIDATING
+  ACTIVE
+  PAUSED
+  DISCONTINUED
+}
+
+enum ConversationKind {
+  STRATEGIST
+  ONBOARDING
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum ActivityType {
+  DIAGNOSTIC_COMPLETED
+  PHASE_COMPLETED
+  TASK_COMPLETED
+  PRODUCT_CREATED
+  LISTING_GENERATED
+  PRICING_SAVED
+  AI_PROPOSAL_ACCEPTED
+  DECISION_RECORDED
+}
+
+enum AiFeature {
+  STRATEGIST
+  LISTING
+  ONBOARDING
+  SUMMARY
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELED
+}
+
+enum BillingPeriod {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionSource {
+  MANUAL
+}
+
+// ─── Usuário ─────────────────────────────────────────────────────────────────
+
+/// Campos compatíveis com o modelo de usuário do Better Auth.
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  profile       EntrepreneurProfile?
+  business      Business?
+  subscription  Subscription?
+  journeys      Journey[]
+  tasks         Task[]
+  planItems     PlanItem[]
+  products      Product[]
+  suppliers     Supplier[]
+  feeProfiles   FeeProfile[]
+  listings      Listing[]
+  conversations Conversation[]
+  messages      Message[]
+  activities    ActivityLog[]
+  aiUsages      AiUsage[]
+}
+
+/// Respostas do diagnóstico inicial (RN-02).
+model EntrepreneurProfile {
+  id                    String          @id @default(cuid())
+  userId                String          @unique
+  salesExperience       SalesExperience
+  capitalAvailableCents Int
+  hoursPerWeek          Int
+  revenueGoalCents      Int
+  nichesOfInterest      String[]
+  hasProducts           Boolean
+  hasSuppliers          Boolean
+  mainDifficulties      String[]
+  completedAt           DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Negócio ─────────────────────────────────────────────────────────────────
+
+/// Um negócio por usuário no MVP (D-010). `memory` guarda fatos consolidados (validados por Zod).
+model Business {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  name            String
+  description     String?
+  niche           String?
+  memory          Json      @default("{}")
+  memoryUpdatedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  journeys      Journey[]
+  planItems     PlanItem[]
+  products      Product[]
+  suppliers     Supplier[]
+  conversations Conversation[]
+}
+
+/// Jornada por marketplace (RN-03). Fases e tarefas-modelo ficam no código versionado.
+model Journey {
+  id              String       @id @default(cuid())
+  userId          String
+  businessId      String
+  marketplace     Marketplace
+  templateKey     String
+  templateVersion Int
+  currentPhase    JourneyPhase @default(DISCOVERY)
+  startedAt       DateTime     @default(now())
+  completedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  tasks    Task[]
+
+  @@unique([businessId, marketplace])
+  @@index([userId])
+}
+
+/// Tarefa da jornada ou avulsa do planejador (sem `journeyId`).
+model Task {
+  id              String        @id @default(cuid())
+  userId          String
+  journeyId       String?
+  phase           JourneyPhase?
+  templateTaskKey String?
+  title           String
+  description     String?
+  required        Boolean       @default(false)
+  status          TaskStatus    @default(TODO)
+  source          TaskSource
+  order           Int           @default(0)
+  dueDate         DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  journey Journey? @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([journeyId, phase, order])
+}
+
+/// Metas, planejamento de investimento e registro de decisões (RN-10).
+model PlanItem {
+  id          String         @id @default(cuid())
+  userId      String
+  businessId  String
+  kind        PlanItemKind
+  title       String
+  description String?
+  amountCents Int?
+  targetDate  DateTime?
+  status      PlanItemStatus @default(ACTIVE)
+  marketplace Marketplace?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+}
+
+model Supplier {
+  id         String   @id @default(cuid())
+  userId     String
+  businessId String
+  name       String
+  contact    String?
+  channel    String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@index([userId])
+}
+
+/// `pricing` guarda o último cálculo salvo, com as taxas usadas e a origem de cada uma (RN-07).
+model Product {
+  id          String        @id @default(cuid())
+  userId      String
+  businessId  String
+  supplierId  String?
+  name        String
+  description String?
+  status      ProductStatus @default(IDEA)
+  costCents   Int?
+  pricing     Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  listings Listing[]
+
+  @@index([userId])
+}
+
+/// Taxas informadas pelo usuário, com fonte e data de verificação (RN-08 / D-009).
+model FeeProfile {
+  id                String      @id @default(cuid())
+  userId            String
+  marketplace       Marketplace
+  name              String
+  percentFeeBps     Int
+  fixedFeeCents     Int         @default(0)
+  sourceDescription String
+  sourceUrl         String?
+  verifiedAt        DateTime
+  notes             String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, marketplace])
+}
+
+/// Anúncio gerado (RN-09). Pode existir sem produto vinculado.
+model Listing {
+  id              String      @id @default(cuid())
+  userId          String
+  productId       String?
+  marketplace     Marketplace
+  title           String
+  titleOptions    String[]
+  description     String
+  features        String[]
+  benefits        String[]
+  sellingPoints   String[]
+  keywords        String[]
+  differentiation String?
+  version         Int         @default(1)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([productId])
+}
+
+// ─── Estrategista ────────────────────────────────────────────────────────────
+
+model Conversation {
+  id                   String           @id @default(cuid())
+  userId               String
+  businessId           String
+  kind                 ConversationKind @default(STRATEGIST)
+  title                String
+  summary              String?
+  summaryUpToMessageId String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([userId, updatedAt])
+}
+
+/// `metadata` guarda chamadas de ferramenta e propostas (PENDING/ACCEPTED/REJECTED).
+model Message {
+  id             String      @id @default(cuid())
+  userId         String
+  conversationId String
+  role           MessageRole
+  content        String
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([userId])
+}
+
+// ─── Histórico, uso de IA e plano ────────────────────────────────────────────
+
+model ActivityLog {
+  id         String       @id @default(cuid())
+  userId     String
+  type       ActivityType
+  entityType String?
+  entityId   String?
+  summary    String
+  createdAt  DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// Base dos limites por plano e do custo médio de IA por usuário (RN-11).
+model AiUsage {
+  id                  String    @id @default(cuid())
+  userId              String
+  feature             AiFeature
+  provider            String
+  model               String
+  inputTokens         Int
+  outputTokens        Int
+  cachedInputTokens   Int       @default(0)
+  estimatedCostMicros Int
+  success             Boolean
+  createdAt           DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, feature, createdAt])
+}
+
+/// Plano do usuário. Pro ativado manualmente no MVP (D-006).
+model Subscription {
+  id            String             @id @default(cuid())
+  userId        String             @unique
+  plan          Plan               @default(FREE)
+  status        SubscriptionStatus @default(ACTIVE)
+  billingPeriod BillingPeriod?
+  source        SubscriptionSource @default(MANUAL)
+  startsAt      DateTime           @default(now())
+  endsAt        DateTime?
+  notes         String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

@@ -14,7 +14,10 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @mgai/api db:migrate",
+    "db:deploy": "pnpm --filter @mgai/api db:deploy",
+    "db:studio": "pnpm --filter @mgai/api db:studio"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

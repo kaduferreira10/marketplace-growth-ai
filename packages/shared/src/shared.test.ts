@@ -17,14 +17,18 @@ describe('marketplaces', () => {
 
 describe('healthResponseSchema', () => {
   it('valida a resposta esperada', () => {
-    const result = healthResponseSchema.safeParse({
-      status: 'ok',
-      timestamp: new Date().toISOString(),
-    });
-    expect(result.success).toBe(true);
+    const timestamp = new Date().toISOString();
+    expect(
+      healthResponseSchema.safeParse({ status: 'ok', database: 'ok', timestamp }).success,
+    ).toBe(true);
+    expect(
+      healthResponseSchema.safeParse({ status: 'degraded', database: 'error', timestamp }).success,
+    ).toBe(true);
   });
 
   it('rejeita status ou data inválidos', () => {
-    expect(healthResponseSchema.safeParse({ status: 'erro', timestamp: 'x' }).success).toBe(false);
+    expect(
+      healthResponseSchema.safeParse({ status: 'erro', database: 'ok', timestamp: 'x' }).success,
+    ).toBe(false);
   });
 });

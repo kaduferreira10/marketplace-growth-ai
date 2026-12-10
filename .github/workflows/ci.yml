@@ -12,6 +12,24 @@ jobs:
   checks:
     name: Lint, tipos, testes e build
     runs-on: ubuntu-latest
+    # Banco temporário só para os testes — credenciais descartáveis, sem segredos.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mgai
+          POSTGRES_PASSWORD: mgai_ci
+          POSTGRES_DB: mgai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mgai"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://mgai:mgai_ci@localhost:5432/mgai_ci_app
+      TEST_DATABASE_URL: postgresql://mgai:mgai_ci@localhost:5432/mgai_test
     steps:
       - uses: actions/checkout@v4
 
