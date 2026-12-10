@@ -26,10 +26,10 @@ _Não se aplica (sem código)._ Verificações feitas: repositório remoto consu
 
 ### Problemas pendentes
 1. `docs/product-requirements.md` ainda não está no repositório remoto; adicionar e conferir se o conteúdo é idêntico ao texto analisado.
-2. Decisões pendentes em `decisions.md`: hospedagem (D-008), React Router, react-markdown, lucide-react, identidade visual.
+2. Decisões pendentes em `decisions.md`: React Router, react-markdown, lucide-react, identidade visual.
 3. Decisões propostas aguardando aprovação: D-013 a D-016.
 4. Itens **[A DEFINIR]** em `business-rules.md` (limites numéricos, prazo de reverificação de taxas, ciclo de contagem de limites, limite diário de segurança).
-5. Confirmar preços de Railway e Render nas páginas oficiais (inacessíveis desta sessão).
+5. Hospedagem definida: Railway (D-008). Confirmar o preço vigente na página oficial antes de contratar.
 
 ## Próxima tarefa recomendada
 

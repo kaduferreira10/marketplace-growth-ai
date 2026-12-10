@@ -43,8 +43,8 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Decisão:** Resend para verificação de e-mail e recuperação de senha.
 - **Dependência:** domínio próprio verificado no Resend antes do lançamento.
 
-## D-008 · Hospedagem: Railway × Render
-- **Data:** 2026-12-10 · **Status:** Pendente (recomendação abaixo)
+## D-008 · Hospedagem: Railway
+- **Data:** 2026-12-10 · **Status:** Aprovada — **Railway (plano Hobby)**, com banco no Neon. Deploy somente na Etapa 12, com autorização.
 - **Requisitos:** um serviço Node.js sempre ativo (API + frontend estático), conexão ao Neon por connection string, variáveis de ambiente seguras, HTTPS, domínio próprio, baixo custo.
 
 | Critério | Railway | Render |
@@ -57,9 +57,9 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 | Regiões | Hobby: EUA, Europa e Sudeste Asiático; sem região no Brasil — *documentação oficial* | Sem região no Brasil (*a confirmar*) |
 | Conta | **Verificada:** existe conta Railway autenticada nesta sessão de desenvolvimento (via integração MCP). Nenhum projeto foi criado ou inspecionado. | Não verificável nesta sessão |
 
-- **Recomendação:** **Railway (Hobby)**. Para um serviço com pouco tráfego, o custo tende a ficar no mínimo mensal, e a conta já existe. O Render é a alternativa se a previsibilidade de preço fixo for prioridade.
+- **Decisão:** **Railway (Hobby)**, aprovada pelo responsável em 2026-12-10. Para um serviço com pouco tráfego, o custo tende a ficar no mínimo mensal, e a conta já existe. O Render é a alternativa se a previsibilidade de preço fixo for prioridade.
 - **Recomendações comuns:** serviço e banco Neon na mesma região (provavelmente costa leste dos EUA); configurar alertas de gasto; confirmar preços nas páginas oficiais antes de contratar.
-- **Limitação desta análise:** as páginas oficiais de preço de Railway e Render não puderam ser acessadas desta sessão (restrição de rede). Os dados do Railway vêm da documentação oficial (docs.railway.com); os do Render, de fontes de terceiros. Confirmar antes da decisão final.
+- **Limitação desta análise:** as páginas oficiais de preço de Railway e Render não puderam ser acessadas desta sessão (restrição de rede). Os dados do Railway vêm da documentação oficial (docs.railway.com); os do Render, de fontes de terceiros. Confirmar o preço vigente do Railway antes de contratar.
 - **Fontes:** [Railway — Pricing Plans](https://docs.railway.com/pricing/plans), [Railway — Railway Metal (regiões)](https://docs.railway.com/platform/railway-metal), [Render — comparativo Free × Starter](https://actualdatabase.com/render-free-vs-starter-pricing/), [Render — calculadora de custo](https://makerkit.dev/pricing-calculator/render).
 
 ## D-009 · Taxas dos marketplaces: cadastro manual pelo usuário
