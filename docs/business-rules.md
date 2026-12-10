@@ -1,6 +1,6 @@
 # Regras de negócio
 
-Versão: 1.0 (Etapa 0) · Status: **aguardando aprovação**
+Versão: 1.0 (Etapa 0) · Status: **aprovado em 2026-12-10**
 
 Regras derivadas do Documento Mestre (`product-requirements.md`) e das decisões em `decisions.md`. Itens marcados **[A DEFINIR]** dependem de testes ou aprovação.
 
@@ -78,16 +78,16 @@ Regras derivadas do Documento Mestre (`product-requirements.md`) e das decisões
 
 ### Entradas
 
-| Campo | Tipo | Observação |
-|---|---|---|
-| Custo do produto | valor (R$) | obrigatório |
-| Frete suportado pelo vendedor | valor (R$) | padrão 0 |
-| Embalagem | valor (R$) | padrão 0 |
-| Outros custos | valor (R$) | padrão 0 |
-| Impostos | % sobre o preço de venda | padrão 0; informado pelo usuário |
+| Campo                            | Tipo                     | Observação                                |
+| -------------------------------- | ------------------------ | ----------------------------------------- |
+| Custo do produto                 | valor (R$)               | obrigatório                               |
+| Frete suportado pelo vendedor    | valor (R$)               | padrão 0                                  |
+| Embalagem                        | valor (R$)               | padrão 0                                  |
+| Outros custos                    | valor (R$)               | padrão 0                                  |
+| Impostos                         | % sobre o preço de venda | padrão 0; informado pelo usuário          |
 | Taxa do marketplace — percentual | % sobre o preço de venda | do perfil de taxa selecionado ou digitada |
-| Taxa do marketplace — fixa | valor (R$) por venda | do perfil de taxa selecionado ou digitada |
-| Margem desejada | % sobre o preço de venda | obrigatório |
+| Taxa do marketplace — fixa       | valor (R$) por venda     | do perfil de taxa selecionado ou digitada |
+| Margem desejada                  | % sobre o preço de venda | obrigatório                               |
 
 ### Fórmulas
 
@@ -134,15 +134,15 @@ Regras derivadas do Documento Mestre (`product-requirements.md`) e das decisões
 
 ## RN-11 · Planos e limites
 
-| Recurso | Gratuito | Pro |
-|---|---|---|
-| Diagnóstico inicial | sim | sim |
-| Jornada | básica (todas as fases, tarefas do template) | completa (inclui tarefas extras propostas pela IA) |
-| Consultas ao estrategista / mês | **[A DEFINIR]** | **[A DEFINIR]** |
-| Gerações de anúncio / mês | **[A DEFINIR]** | **[A DEFINIR]** |
-| Calculadora de precificação | sim | sim |
-| Planejador | sim | sim |
-| Histórico de conversas | **[A DEFINIR: ex. últimas N conversas]** | completo |
+| Recurso                         | Gratuito                                     | Pro                                                |
+| ------------------------------- | -------------------------------------------- | -------------------------------------------------- |
+| Diagnóstico inicial             | sim                                          | sim                                                |
+| Jornada                         | básica (todas as fases, tarefas do template) | completa (inclui tarefas extras propostas pela IA) |
+| Consultas ao estrategista / mês | **[A DEFINIR]**                              | **[A DEFINIR]**                                    |
+| Gerações de anúncio / mês       | **[A DEFINIR]**                              | **[A DEFINIR]**                                    |
+| Calculadora de precificação     | sim                                          | sim                                                |
+| Planejador                      | sim                                          | sim                                                |
+| Histórico de conversas          | **[A DEFINIR: ex. últimas N conversas]**     | completo                                           |
 
 1. Preços experimentais do Pro: **R$ 29,90/mês** e **R$ 197,00/ano**.
 2. Limites numéricos definidos **após testes de custo** com o modelo escolhido (Etapa 8), garantindo que o custo médio de IA de um usuário Pro caiba com folga no preço.

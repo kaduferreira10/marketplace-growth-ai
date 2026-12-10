@@ -35,19 +35,19 @@ Se houver conflito entre documentos, **pare e pergunte**. Não resolva por conta
 
 ## 3. Stack aprovada
 
-| Camada | Tecnologia |
-|---|---|
-| Monorepo | pnpm workspaces |
-| Frontend | React + Vite + TypeScript + Tailwind CSS + TanStack Query |
-| Backend | Hono (Node.js) + TypeScript |
-| Validação | Zod (compartilhado entre frontend e backend) |
-| Banco | PostgreSQL (Neon) + Prisma |
-| Autenticação | Better Auth (adaptador Prisma) |
-| E-mail | Resend |
-| IA | Anthropic (Claude API) por trás de uma interface independente de fornecedor |
-| Testes | Vitest |
+| Camada       | Tecnologia                                                                  |
+| ------------ | --------------------------------------------------------------------------- |
+| Monorepo     | pnpm workspaces                                                             |
+| Frontend     | React + Vite + TypeScript + Tailwind CSS + TanStack Query                   |
+| Backend      | Hono (Node.js) + TypeScript                                                 |
+| Validação    | Zod (compartilhado entre frontend e backend)                                |
+| Banco        | PostgreSQL (Neon) + Prisma                                                  |
+| Autenticação | Better Auth (adaptador Prisma)                                              |
+| E-mail       | Resend                                                                      |
+| IA           | Anthropic (Claude API) por trás de uma interface independente de fornecedor |
+| Testes       | Vitest                                                                      |
 
-Dependências adicionais pendentes de aprovação estão listadas em `docs/decisions.md` (seção "Pendentes").
+Dependências aprovadas além desta tabela estão em `docs/decisions.md` (D-017 e D-018); itens ainda pendentes ficam na seção "Pendentes de aprovação".
 
 ## 4. Convenções
 
@@ -86,4 +86,17 @@ Ao final, apresentar: o que foi feito, arquivos criados/alterados, testes execut
 
 ## 8. Comandos
 
-_Serão definidos na Etapa 1 (Fundação)._ Esta seção será atualizada com instalação, desenvolvimento, testes, lint, migrations e scripts administrativos.
+| Comando                             | O que faz                                                                              |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm install`                      | Instala as dependências (Node.js 22+ e pnpm 10)                                        |
+| `pnpm dev`                          | API (porta 3000, recarga automática) + frontend Vite (porta 5173, com proxy de `/api`) |
+| `pnpm test`                         | Testes (Vitest) de todos os pacotes                                                    |
+| `pnpm typecheck`                    | Verificação de tipos (TypeScript)                                                      |
+| `pnpm lint`                         | ESLint                                                                                 |
+| `pnpm format` / `pnpm format:check` | Prettier (formatar / verificar)                                                        |
+| `pnpm build`                        | Build do frontend (`apps/web/dist`) e da API (`apps/api/dist`)                         |
+| `pnpm start`                        | Executa o build da API; com `NODE_ENV=production`, também entrega o frontend           |
+
+Antes de concluir qualquer etapa: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+
+Migrations e scripts administrativos serão adicionados nas próximas etapas.

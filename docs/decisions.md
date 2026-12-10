@@ -5,86 +5,101 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 ---
 
 ## D-001 · Stack base
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** React + Vite + TypeScript + Tailwind CSS no frontend; Hono no backend; PostgreSQL no Neon com Prisma; GitHub para versionamento.
 - **Consequências:** stack única em TypeScript, tipos compartilhados entre frontend e backend.
 
 ## D-002 · Monorepo com pnpm workspaces
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** um repositório com `apps/web`, `apps/api` e `packages/shared`. Sem Turborepo/Nx.
 - **Consequências:** schemas Zod e cálculo de precificação compartilhados; ferramentas de orquestração de monorepo só se o tempo de build justificar.
 
 ## D-003 · Fornecedor de IA: Anthropic, com camada independente
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** começar com a Claude API (Anthropic), acessada exclusivamente pela interface `LlmProvider` em `apps/api/src/ai/`. Modelos configurados por papel via variáveis de ambiente.
 - **Observação:** o Claude Code (ferramenta de desenvolvimento) e a Claude API (serviço usado pelo produto) são serviços distintos, com contas e cobrança próprias. A chave da API do produto é criada no Console da Anthropic e configurada apenas no servidor.
 - **Consequências:** troca de fornecedor exige apenas novo adaptador e novas variáveis de ambiente.
 
 ## D-004 · Autenticação: Better Auth
+
 - **Data:** 2026-12-10 · **Status:** Aprovada (com verificação de compatibilidade abaixo)
 - **Verificação de compatibilidade** (documentação oficial do Better Auth e do Hono, consultada em 2026-12-10):
   - **Hono:** compatível. Ambos usam Request/Response padrão da Web; há guia oficial de integração com Hono no Better Auth e exemplo oficial na documentação do Hono.
-  - **Prisma:** compatível via adaptador oficial `@better-auth/prisma-adapter` (`provider: "postgresql"`). **Restrição:** a documentação do adaptador informa que o **Prisma 8 ainda não é suportado**; recomenda instalar o **Prisma 7** explicitamente. O Prisma 7 usa *driver adapter* para PostgreSQL.
+  - **Prisma:** compatível via adaptador oficial `@better-auth/prisma-adapter` (`provider: "postgresql"`). **Restrição:** a documentação do adaptador informa que o **Prisma 8 ainda não é suportado**; recomenda instalar o **Prisma 7** explicitamente. O Prisma 7 usa _driver adapter_ para PostgreSQL.
   - **Ação:** fixar Prisma 7 na Etapa 2 e revalidar a compatibilidade com as versões então vigentes antes de instalar.
 - **Fontes:** [Better Auth — Hono](https://better-auth.com/docs/integrations/hono), [Better Auth — Prisma adapter](https://better-auth.com/docs/adapters/prisma), [Hono — Better Auth](https://hono.dev/examples/better-auth).
 - **Consequências:** sessões no nosso banco, cookie `httpOnly`, sem custo ou dependência de serviço externo de autenticação.
 
 ## D-005 · Bibliotecas de apoio
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** Zod (validação), TanStack Query (dados no frontend), Vitest (testes), pnpm workspaces.
 
 ## D-006 · Pagamentos adiados; Pro com ativação manual
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** sem gateway, checkout ou cobrança recorrente na primeira validação comercial. Implementar planos (Gratuito/Pro), permissões e limites, com ativação manual do Pro por script interno (`Subscription.source = MANUAL`).
 - **Consequências:** o modelo `Subscription` já prevê campos para um provedor futuro sem exigir migração complexa.
 
 ## D-007 · E-mail transacional: Resend
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** Resend para verificação de e-mail e recuperação de senha.
 - **Dependência:** domínio próprio verificado no Resend antes do lançamento.
 
 ## D-008 · Hospedagem: Railway
-- **Data:** 2026-12-10 · **Status:** Aprovada — **Railway (plano Hobby)**, com banco no Neon. Deploy somente na Etapa 12, com autorização.
+
+- **Data:** 2026-12-10 · **Status:** Aprovada — **Railway** (Free na homologação, Hobby antes dos clientes pagantes), com banco no Neon. Deploy somente na Etapa 12, com autorização.
 - **Requisitos:** um serviço Node.js sempre ativo (API + frontend estático), conexão ao Neon por connection string, variáveis de ambiente seguras, HTTPS, domínio próprio, baixo custo.
 
-| Critério | Railway | Render |
-|---|---|---|
-| Modelo de preço | Plano Hobby: US$ 5/mês, que inclui US$ 5 de uso; uso acima disso é cobrado à parte (cobrança por consumo de CPU, memória e tráfego) — *documentação oficial* | Instância Starter: US$ 7/mês por serviço (0,5 vCPU, 512 MB), workspace Hobby sem custo — *fontes de terceiros, não verificado na página oficial* |
-| Plano gratuito | Não há Hobby gratuito; existe período de avaliação | Serviço gratuito hiberna após ~15 min sem uso, com partida lenta — inadequado para produção — *fontes de terceiros* |
-| Custo estimado no MVP | Próximo do mínimo de US$ 5/mês com baixo tráfego; varia com o uso (*estimativa*) | Fixo em ~US$ 7/mês por serviço (*estimativa*) |
-| Previsibilidade | Menor (por consumo) | Maior (preço fixo) |
-| Integração com Neon | Connection string externa — equivalente | Connection string externa — equivalente |
-| Regiões | Hobby: EUA, Europa e Sudeste Asiático; sem região no Brasil — *documentação oficial* | Sem região no Brasil (*a confirmar*) |
-| Conta | **Verificada:** existe conta Railway autenticada nesta sessão de desenvolvimento (via integração MCP). Nenhum projeto foi criado ou inspecionado. | Não verificável nesta sessão |
+| Critério              | Railway                                                                                                                                                                          | Render                                                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Modelo de preço       | Plano Hobby: US$ 5/mês, que inclui US$ 5 de uso; uso acima disso é cobrado à parte (cobrança por consumo de CPU, memória e tráfego) — _documentação oficial_                     | Instância Starter: US$ 7/mês por serviço (0,5 vCPU, 512 MB), workspace Hobby sem custo — _fontes de terceiros, não verificado na página oficial_ |
+| Plano gratuito        | Plano Free: US$ 0, US$ 5 de uso/mês, sem cartão; serviços hibernam quando ociosos e param quando o crédito acaba; contas novas têm 30 dias de avaliação — _documentação oficial_ | Serviço gratuito hiberna após ~15 min sem uso, com partida lenta — inadequado para produção — _fontes de terceiros_                              |
+| Custo estimado no MVP | Próximo do mínimo de US$ 5/mês com baixo tráfego; varia com o uso (_estimativa_)                                                                                                 | Fixo em ~US$ 7/mês por serviço (_estimativa_)                                                                                                    |
+| Previsibilidade       | Menor (por consumo)                                                                                                                                                              | Maior (preço fixo)                                                                                                                               |
+| Integração com Neon   | Connection string externa — equivalente                                                                                                                                          | Connection string externa — equivalente                                                                                                          |
+| Regiões               | Hobby: EUA, Europa e Sudeste Asiático; sem região no Brasil — _documentação oficial_                                                                                             | Sem região no Brasil (_a confirmar_)                                                                                                             |
+| Conta                 | **Verificada:** existe conta Railway autenticada nesta sessão de desenvolvimento (via integração MCP). Nenhum projeto foi criado ou inspecionado.                                | Não verificável nesta sessão                                                                                                                     |
 
-- **Decisão:** **Railway (Hobby)**, aprovada pelo responsável em 2026-12-10. Para um serviço com pouco tráfego, o custo tende a ficar no mínimo mensal, e a conta já existe. O Render é a alternativa se a previsibilidade de preço fixo for prioridade.
+- **Decisão:** **Railway**, aprovada pelo responsável em 2026-12-10. Para um serviço com pouco tráfego, o custo tende a ficar no mínimo mensal, e a conta já existe. O Render é a alternativa se a previsibilidade de preço fixo for prioridade.
+- **Plano de uso:** plano **Free** (US$ 0, US$ 5 de uso/mês, serviços hibernam quando ociosos e param quando o crédito acaba) para homologação e testes; migrar para o **Hobby** antes dos primeiros clientes pagantes. Durante o desenvolvimento, tudo roda localmente. Fonte: [Railway — Free Plan](https://docs.railway.com/pricing/free-plan).
 - **Recomendações comuns:** serviço e banco Neon na mesma região (provavelmente costa leste dos EUA); configurar alertas de gasto; confirmar preços nas páginas oficiais antes de contratar.
 - **Limitação desta análise:** as páginas oficiais de preço de Railway e Render não puderam ser acessadas desta sessão (restrição de rede). Os dados do Railway vêm da documentação oficial (docs.railway.com); os do Render, de fontes de terceiros. Confirmar o preço vigente do Railway antes de contratar.
 - **Fontes:** [Railway — Pricing Plans](https://docs.railway.com/pricing/plans), [Railway — Railway Metal (regiões)](https://docs.railway.com/platform/railway-metal), [Render — comparativo Free × Starter](https://actualdatabase.com/render-free-vs-starter-pricing/), [Render — calculadora de custo](https://makerkit.dev/pricing-calculator/render).
 
 ## D-009 · Taxas dos marketplaces: cadastro manual pelo usuário
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** perfis de taxa com marketplace, valor percentual, valor fixo, fonte e data de verificação, editáveis pelo usuário. A plataforma não fornece valores predefinidos no MVP e nunca apresenta valores não verificados como oficiais.
 
 ## D-010 · Escopo do MVP
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** conforme `MVP-SCOPE.md`: um negócio por usuário; Shopee e Mercado Livre; jornada por templates versionados complementada pela IA; memória estruturada; sem integrações diretas; sem pesquisa automatizada com dados reais; sem automações complexas. O estrategista pode sugerir produtos e critérios de validação, sem inventar dados de demanda, vendas ou concorrência.
 
 ## D-011 · Planos Gratuito e Pro
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** Pro a R$ 29,90/mês e R$ 197,00/ano (experimentais). Limites numéricos de IA definidos após testes de custo.
 
 ## D-012 · Estrategista único e sem banco vetorial
+
 - **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** um único estrategista com laço de ferramentas no nosso servidor; sem múltiplos agentes independentes; sem banco vetorial. Memória em três camadas (ver `architecture.md`, seção 8).
 
 ## D-013 · Serviço único em Node.js, mesmo domínio
-- **Data:** 2026-12-10 · **Status:** Proposta
+
+- **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** Hono em Node.js servindo a API e o build estático do React no mesmo domínio.
 - **Motivo:** evita CORS, simplifica cookies de sessão e reduz custo a um único serviço. Rodar em Node (e não em edge) evita adaptações do Prisma para ambientes serverless.
 
 ## D-014 · Jornada, próxima ação e análise inicial
-- **Data:** 2026-12-10 · **Status:** Proposta
+
+- **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:**
   - templates de jornada em código versionado, com tarefas genéricas e verificáveis, revisadas pelo responsável do produto;
   - próxima melhor ação por regra determinística (primeira tarefa obrigatória pendente da fase atual);
@@ -92,32 +107,47 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Motivo:** previsibilidade, custo baixo e conteúdo sempre disponível, mesmo se a IA falhar.
 
 ## D-015 · Cálculos monetários e precificação compartilhada
-- **Data:** 2026-12-10 · **Status:** Proposta
+
+- **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** valores em centavos inteiros e percentuais em pontos-base; cálculo de precificação em `packages/shared`, usado por frontend, backend e ferramenta da IA.
 
 ## D-016 · Ferramentas do estrategista com confirmação
-- **Data:** 2026-12-10 · **Status:** Proposta
+
+- **Data:** 2026-12-10 · **Status:** Aprovada
 - **Decisão:** ferramentas `calculate_pricing`, `propose_business_update` e `propose_task`. Qualquer alteração de dados vira proposta `PENDING`, aplicada só após confirmação do usuário.
 
 ---
 
+## D-017 · Dependências de frontend e identidade visual
+
+- **Data:** 2026-12-10 · **Status:** Aprovada
+- **Decisão:** React Router (navegação), react-markdown sem HTML bruto (respostas da IA) e lucide-react (ícones). Visual inicial neutro e profissional, com tokens no Tailwind, fácil de substituir quando houver identidade visual.
+- **Instalação:** cada biblioteca é instalada na etapa em que passa a ser usada.
+
+## D-018 · Versões e ferramentas da Fundação
+
+- **Data:** 2026-12-10 · **Status:** Aprovada (parte do lint/format previsto na Etapa 1)
+- **Decisão:**
+  - **TypeScript 6.0** (não o 7): o `typescript-eslint` exige TypeScript < 6.1. Reavaliar quando houver suporte.
+  - **ESLint + typescript-eslint** (lint) e **Prettier** (formatação).
+  - **tsx** para executar a API em desenvolvimento e **tsup** para gerar o build da API (empacota `packages/shared`).
+  - **@hono/node-server** para rodar o Hono em Node.js e servir o build do frontend.
+  - **gitleaks** no CI para detectar segredos versionados por engano.
+- **Consequências:** ferramentas padrão do ecossistema, sem dependências pesadas.
+
 ## Pendentes de aprovação
 
-| Item | Recomendação | Motivo |
-|---|---|---|
-| **Roteamento no frontend** | React Router | Necessário para a navegação em 6 seções; biblioteca padrão e estável |
-| **Renderização das respostas da IA** | react-markdown (sem HTML bruto) | Respostas do estrategista vêm em Markdown; renderização segura contra XSS |
-| **Ícones** | lucide-react (opcional) | Navegação mobile com ícones; alternativa: SVGs próprios |
-| **Modelos de IA por papel** | Definir após testes de custo na Etapa 8 | Ver tabela abaixo |
-| **Identidade visual** | Visual neutro e profissional em Tailwind, fácil de trocar | Não há logo/paleta definidos |
-| **Monitoramento de erros** | Decidir na Etapa 11 | Fora das etapas iniciais |
+| Item                        | Recomendação                            | Motivo                   |
+| --------------------------- | --------------------------------------- | ------------------------ |
+| **Modelos de IA por papel** | Definir após testes de custo na Etapa 8 | Ver tabela abaixo        |
+| **Monitoramento de erros**  | Decidir na Etapa 11                     | Fora das etapas iniciais |
 
 ### Candidatos de modelo (preços de referência por milhão de tokens, a confirmar na página oficial de preços da Anthropic antes dos testes)
 
-| Modelo | Entrada | Saída | Uso candidato |
-|---|---|---|---|
-| Claude Opus 5.5 (`claude-opus-5-5`) | US$ 4,00 | US$ 20,00 | Estrategista (maior qualidade) |
+| Modelo                                  | Entrada  | Saída     | Uso candidato                        |
+| --------------------------------------- | -------- | --------- | ------------------------------------ |
+| Claude Opus 5.5 (`claude-opus-5-5`)     | US$ 4,00 | US$ 20,00 | Estrategista (maior qualidade)       |
 | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | US$ 2,00 | US$ 10,00 | Estrategista / anúncios (equilíbrio) |
-| Claude Haiku 5.5 (`claude-haiku-5-5`) | US$ 0,10 | US$ 0,50 | Resumos e memória (papel `FAST`) |
+| Claude Haiku 5.5 (`claude-haiku-5-5`)   | US$ 0,10 | US$ 0,50  | Resumos e memória (papel `FAST`)     |
 
 A escolha final será feita com base em testes de qualidade e custo por consulta, considerando o preço do Pro (R$ 29,90/mês), e registrada aqui.

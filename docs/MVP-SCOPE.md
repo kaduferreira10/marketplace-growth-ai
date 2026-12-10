@@ -6,24 +6,24 @@ Referência: Documento Mestre, seção 9, e decisões aprovadas em `decisions.md
 
 ## Dentro do MVP
 
-| # | Funcionalidade | Detalhamento do MVP |
-|---|---|---|
-| 1 | Cadastro e login | E-mail e senha, verificação de e-mail, recuperação de senha (Resend), logout. |
-| 2 | Diagnóstico inicial | Perguntas do Documento Mestre (módulo 2). Gera perfil, jornadas e uma análise inicial da IA. |
-| 3 | Seleção dos marketplaces | Shopee e/ou Mercado Livre. Cada marketplace selecionado cria uma jornada. |
-| 4 | Dashboard | Saudação, resumo do negócio, marketplaces, progresso, próxima tarefa, atalho ao estrategista e ferramentas, últimas atividades. |
-| 5 | Jornada personalizada | 6 fases por marketplace, baseadas em templates versionados; a IA pode sugerir tarefas extras mediante confirmação. |
-| 6 | Estrategista de IA | Chat com streaming, contexto do negócio, ferramentas limitadas, propostas de atualização com confirmação. |
-| 7 | Memória estruturada do negócio | Dados estruturados + fatos consolidados + resumo das conversas. Sem banco vetorial. |
-| 8 | Gerador de anúncios | Títulos, descrição, características, benefícios, argumentos, palavras-chave e diferenciação, por marketplace. |
-| 9 | Calculadora de precificação | Campos e resultados do Documento Mestre (5.2); taxas cadastradas pelo usuário com fonte e data. |
-| 10 | Planejador | Tarefas, metas, planejamento de investimento, registro de decisões. |
-| 11 | Persistência | Todos os dados do usuário salvos no PostgreSQL. |
-| 12 | Controle de uso da IA | Registro de consumo e limites por plano (Gratuito e Pro). |
-| 13 | Layout responsivo | Mobile-first. |
-| 14 | Meu negócio | Perfil comercial, marketplaces, produtos, custos, fornecedores, objetivos, planejamento, histórico. |
-| 15 | Planos e permissões | Gratuito e Pro, com **ativação manual** do Pro. Sem checkout. |
-| 16 | Configurações e LGPD | Dados da conta, exclusão de conta, exportação de dados, política de privacidade e termos de uso. |
+| #   | Funcionalidade                 | Detalhamento do MVP                                                                                                             |
+| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Cadastro e login               | E-mail e senha, verificação de e-mail, recuperação de senha (Resend), logout.                                                   |
+| 2   | Diagnóstico inicial            | Perguntas do Documento Mestre (módulo 2). Gera perfil, jornadas e uma análise inicial da IA.                                    |
+| 3   | Seleção dos marketplaces       | Shopee e/ou Mercado Livre. Cada marketplace selecionado cria uma jornada.                                                       |
+| 4   | Dashboard                      | Saudação, resumo do negócio, marketplaces, progresso, próxima tarefa, atalho ao estrategista e ferramentas, últimas atividades. |
+| 5   | Jornada personalizada          | 6 fases por marketplace, baseadas em templates versionados; a IA pode sugerir tarefas extras mediante confirmação.              |
+| 6   | Estrategista de IA             | Chat com streaming, contexto do negócio, ferramentas limitadas, propostas de atualização com confirmação.                       |
+| 7   | Memória estruturada do negócio | Dados estruturados + fatos consolidados + resumo das conversas. Sem banco vetorial.                                             |
+| 8   | Gerador de anúncios            | Títulos, descrição, características, benefícios, argumentos, palavras-chave e diferenciação, por marketplace.                   |
+| 9   | Calculadora de precificação    | Campos e resultados do Documento Mestre (5.2); taxas cadastradas pelo usuário com fonte e data.                                 |
+| 10  | Planejador                     | Tarefas, metas, planejamento de investimento, registro de decisões.                                                             |
+| 11  | Persistência                   | Todos os dados do usuário salvos no PostgreSQL.                                                                                 |
+| 12  | Controle de uso da IA          | Registro de consumo e limites por plano (Gratuito e Pro).                                                                       |
+| 13  | Layout responsivo              | Mobile-first.                                                                                                                   |
+| 14  | Meu negócio                    | Perfil comercial, marketplaces, produtos, custos, fornecedores, objetivos, planejamento, histórico.                             |
+| 15  | Planos e permissões            | Gratuito e Pro, com **ativação manual** do Pro. Sem checkout.                                                                   |
+| 16  | Configurações e LGPD           | Dados da conta, exclusão de conta, exportação de dados, política de privacidade e termos de uso.                                |
 
 ## Premissas do MVP
 
