@@ -11,7 +11,7 @@ beforeEach(async () => {
 });
 afterAll(() => db.$disconnect());
 
-const PASSWORD = 'senha-forte-123';
+const PASSWORD = 'senha-forte-123'; // gitleaks:allow (senha fictícia de teste)
 
 function signUp(client: ReturnType<typeof createClient>, emailAddress: string, extra = {}) {
   return client.request('/api/auth/sign-up/email', {
@@ -217,7 +217,7 @@ describe('recuperação de senha', () => {
 
     // O mesmo token não pode ser reutilizado.
     const reuse = await createClient(app).request('/api/auth/reset-password', {
-      body: { token, newPassword: 'outra-senha-789' },
+      body: { token, newPassword: 'outra-senha-789' }, // gitleaks:allow (senha fictícia de teste)
     });
     expect(reuse.status).toBe(400);
   });
