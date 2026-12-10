@@ -33,12 +33,16 @@ pnpm db:migrate        # aplica as migrations no banco de desenvolvimento
 pnpm dev               # http://localhost:5173
 ```
 
+Em desenvolvimento, nenhum e-mail é enviado: os e-mails de confirmação e de redefinição de senha aparecem no terminal da API, com o link.
+
 Build e execução de produção local:
 
 ```bash
 pnpm build
 NODE_ENV=production pnpm start   # http://localhost:3000
 ```
+
+Em produção, o servidor exige também `RESEND_API_KEY`, `EMAIL_FROM` e `BETTER_AUTH_URL` com HTTPS (ver `.env.example`).
 
 Verificações: `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check`.
 
@@ -53,4 +57,4 @@ docs/            Documentação do produto e do projeto
 
 ## Segurança
 
-Nunca versione arquivos `.env` nem chaves de API. Variáveis necessárias serão documentadas em `.env.example` (somente nomes, sem valores).
+Nunca versione arquivos `.env` nem chaves de API. Variáveis necessárias estão documentadas em `.env.example` (sem valores reais). O `BETTER_AUTH_SECRET` deve ser gerado para cada ambiente e existir apenas no servidor.

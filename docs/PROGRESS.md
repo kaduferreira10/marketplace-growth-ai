@@ -4,15 +4,67 @@
 
 ## Estado atual
 
-**Etapa 2 — Banco de dados: concluída (aguardando revisão).** Próxima: Etapa 3 — Autenticação.
+**Etapa 3 — Autenticação: concluída (aguardando revisão).** Próxima: Etapa 4 — Estrutura do app e diagnóstico.
 
 ## Etapas concluídas
 
-| Etapa                       | Data       | Commit               | Resumo                                                              |
-| --------------------------- | ---------- | -------------------- | ------------------------------------------------------------------- |
-| 0 — Documentação e decisões | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                       |
-| 1 — Fundação                | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória         |
-| 2 — Banco de dados          | 2026-12-10 | _a registrar_        | Prisma 7, schema completo do MVP, isolamento, testes com banco real |
+| Etapa                       | Data       | Commit               | Resumo                                                               |
+| --------------------------- | ---------- | -------------------- | -------------------------------------------------------------------- |
+| 0 — Documentação e decisões | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                        |
+| 1 — Fundação                | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória          |
+| 2 — Banco de dados          | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real  |
+| 3 — Autenticação            | 2026-12-10 | _a registrar_        | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso |
+
+## Etapa 3 — Autenticação
+
+### Realizado
+
+- **Better Auth 1.7.30** (`apps/api/src/lib/auth.ts`) em `/api/auth/*`, com as regras da decisão **D-020**: cadastro com aceite dos termos validado no servidor, senha de 8 a 128 caracteres, sessão de 7 dias em cookie `httpOnly`, confirmação de e-mail (24 h), redefinição de senha (1 h, uso único, encerra outras sessões), limite de tentativas e verificação de origem.
+- **Migration** `20261210223551_auth`: tabelas `Session`, `Account`, `Verification` e o campo `User.termsAcceptedAt`.
+- Todo usuário novo recebe a assinatura **Gratuita**.
+- **E-mails** em português (`src/lib/email/`): Resend em produção, console em desenvolvimento, memória nos testes.
+- **Sessão no backend:** `requireAuth` (`src/middleware/session.ts`) responde 401 sem sessão e entrega o `userId` apenas a partir da sessão.
+- **`GET /api/me`:** nome, e-mail, confirmação do e-mail e plano vigente (Pro vencido ou cancelado conta como Gratuito).
+- **Variáveis novas:** `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`; em produção também `RESEND_API_KEY` e `EMAIL_FROM` (o servidor não inicia sem elas).
+- **Frontend (mobile-first):** React Router; telas Entrar, Criar conta, Esqueci minha senha, Criar nova senha, E-mail confirmado; área logada provisória ("Olá, {nome}", plano, Sair, aviso de e-mail não confirmado com reenvio); páginas provisórias de Termos e Privacidade. Sem sessão, a área logada leva para Entrar; com sessão, as telas de entrada levam para a área logada. Mensagens de erro em português.
+- A página provisória de status da Etapa 1 foi substituída pelas novas telas (`App.tsx` e `StatusBadge.tsx` removidos); a verificação de saúde continua em `/api/health`.
+- Documentação: D-020, `README.md`, `CLAUDE.md`, `.env.example`.
+
+### Testes realizados
+
+| Verificação                                                                                                                     | Resultado                                          |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `pnpm test` — 46 testes (shared 4, api 42)                                                                                      | ✅ passou                                          |
+| Cadastro: plano Gratuito, aceite registrado, senha guardada com hash, cookie `httpOnly` + `SameSite=Lax`, e-mail de confirmação | ✅                                                 |
+| Cadastro sem aceite dos termos → 400; senha curta e e-mail repetido recusados; cliente não consegue definir campos internos     | ✅                                                 |
+| Login certo/errado, logout invalida a sessão, sessões independentes por usuário, rota protegida sem sessão → 401                | ✅                                                 |
+| Confirmação de e-mail (link válido e inválido); redefinição de senha completa, link de uso único, sessões antigas encerradas    | ✅                                                 |
+| "Esqueci minha senha" responde igual para e-mail cadastrado ou não                                                              | ✅                                                 |
+| Limite de tentativas: 6ª tentativa → 429, outro IP continua liberado; login vindo de outra origem → 403                         | ✅                                                 |
+| Plano vigente: Pro ativo, sem data de fim, vencido, cancelado, sem assinatura                                                   | ✅                                                 |
+| **Teste do teste:** sem `requireAuth` e sem a checagem dos termos, 7 testes falharam; código restaurado                         | ✅                                                 |
+| Fluxo completo no navegador (Playwright, iPhone 13): 15 verificações, do cadastro à redefinição de senha e novo login           | ✅                                                 |
+| Nada salvo em `localStorage`/`sessionStorage`; cookie de sessão `httpOnly`                                                      | ✅                                                 |
+| Erros no console do navegador                                                                                                   | ✅ só os 401 esperados de `/api/me` para visitante |
+| Servidor de produção: rotas do app entregam a página, `/api/me` sem sessão → 401, login de outra origem → 403                   | ✅ verificado com curl                             |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                | ✅                                                 |
+| Envio real pelo Resend                                                                                                          | ⏳ requer chave (homologação)                      |
+| CI desta etapa                                                                                                                  | ⏳ executa após o push                             |
+
+### Problemas pendentes
+
+1. `docs/product-requirements.md` ainda não está no repositório.
+2. Itens **[A DEFINIR]** em `business-rules.md` (limites numéricos, prazo de reverificação de taxas, ciclo de contagem de limites, limite diário de segurança).
+3. Modelos de IA por papel: definir após testes de custo (Etapa 8).
+4. **Homologação:** confirmar o cabeçalho de IP real do cliente no Railway e configurar o Better Auth (D-020); sem isso, o limite de tentativas fica compartilhado entre todos os usuários.
+5. Resend: domínio de envio e chave, configurados direto no Railway (homologação).
+6. Textos definitivos de Termos e Privacidade (Etapa 11, revisão do responsável).
+7. Testes de componentes do frontend: avaliar na Etapa 4.
+8. Neon ainda não configurado (homologação, Etapa 12).
+
+## Próxima tarefa recomendada
+
+**Etapa 4 — Estrutura do app e diagnóstico:** layout mobile-first e navegação, diagnóstico inicial, criação de perfil, negócio e jornadas por marketplace (`docs/roadmap.md`). O plano será apresentado para aprovação antes de começar.
 
 ## Etapa 2 — Banco de dados
 
@@ -47,19 +99,4 @@
 | Instalação do zero gera o cliente Prisma automaticamente                                                                  | ✅                                                                    |
 | `docker-compose.yml`                                                                                                      | ⚠️ sintaxe validada; não executado (Docker indisponível nesta sessão) |
 | CI da Etapa 1 (commit `8d0a609`): lint, tipos, testes, build e gitleaks                                                   | ✅ passou                                                             |
-| CI desta etapa                                                                                                            | ⏳ executa após o push                                                |
-
-### Problemas pendentes
-
-1. `docs/product-requirements.md` ainda não está no repositório.
-2. Itens **[A DEFINIR]** em `business-rules.md` (limites numéricos, prazo de reverificação de taxas, ciclo de contagem de limites, limite diário de segurança).
-3. Modelos de IA por papel: definir após testes de custo (Etapa 8).
-4. Rate limit ainda não implementado (Etapas 3 e 11).
-5. Testes de componentes do frontend: avaliar na Etapa 4.
-6. Neon ainda não configurado (previsto para a homologação, Etapa 12).
-
-## Próxima tarefa recomendada
-
-**Etapa 3 — Autenticação:** Better Auth (tabelas de sessão/conta), cadastro, login, logout, verificação de e-mail e recuperação de senha com Resend, middleware de sessão, rotas protegidas e telas de autenticação.
-
-**Necessário do responsável na Etapa 3:** conta no Resend. Para os testes, os e-mails serão simulados (nenhum envio real); a chave do Resend só será necessária para envio real, configurada fora do chat.
+| CI desta etapa (commit `80bebef`)                                                                                         | ✅ passou                                                             |

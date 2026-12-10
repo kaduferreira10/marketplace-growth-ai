@@ -146,6 +146,23 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Isolamento:** `src/lib/user-scope.ts` define o tipo `UserId` (só criado a partir da sessão), o filtro `ownedBy(userId, id)` e as verificações `requireFound`/`requireAffected`, que respondem 404. Alterações e exclusões usam `updateMany`/`deleteMany` com `ownedBy`.
 - **Conveniência local:** `docker-compose.yml` opcional com PostgreSQL 16 (bancos `mgai_dev` e `mgai_test`).
 
+## D-020 · Autenticação
+
+- **Data:** 2026-12-10 · **Status:** Aprovada (plano da Etapa 3)
+- **Biblioteca:** Better Auth **1.7.30** com o adaptador Prisma que já vem no pacote (`better-auth/adapters/prisma`); cliente React do mesmo pacote no frontend. Telemetria desligada.
+- **Regras de acesso:**
+  - Login permitido antes de confirmar o e-mail; os recursos de IA exigirão e-mail confirmado (RN-01.2, Etapa 8). Aviso na área logada com opção de reenviar o link.
+  - Cadastro exige aceite dos termos de uso e da política de privacidade, validado **no servidor** (`TERMS_NOT_ACCEPTED`); a data do aceite fica em `User.termsAcceptedAt`. Textos provisórios em `/termos` e `/privacidade`; texto definitivo na Etapa 11, com revisão do responsável.
+  - Senha de 8 a 128 caracteres, sem regras de composição.
+  - Sessão de 7 dias, renovada a cada dia de uso, somente em cookie `httpOnly` (`SameSite=Lax`; `Secure` em HTTPS). Nada em `localStorage`.
+  - Links: confirmação de e-mail vale 24 h; redefinição de senha vale 1 h, é de uso único e encerra as outras sessões.
+  - "Esqueci minha senha" responde igual para e-mails cadastrados ou não.
+  - Todo usuário novo recebe a assinatura `FREE` (RN-01.4).
+- **Proteções:** verificação de origem sempre ativa (o Better Auth a desliga por padrão em `NODE_ENV=test`; foi forçada para que os testes cubram o comportamento real); `csrf` do Hono em `/api/*`; limite de tentativas em memória por IP: entrar e cadastrar 5/min, "esqueci minha senha" e reenvio de confirmação 3/min.
+- **E-mail:** interface `EmailSender`. Produção usa Resend (`RESEND_API_KEY` e `EMAIL_FROM` obrigatórias, `BETTER_AUTH_URL` em HTTPS). Desenvolvimento mostra o e-mail no console (nenhum envio real); testes guardam em memória.
+- **Frontend:** React Router 8.5.4 (aprovado em D-017). Dados da sessão vêm de `GET /api/me` (TanStack Query), fonte única para a interface.
+- **Pendente para a homologação (Etapa 12):** confirmar qual cabeçalho o Railway usa para o IP real do cliente e configurar `advanced.ipAddress` do Better Auth. Sem um IP confiável, o limite de tentativas passa a ser compartilhado por todos os usuários (risco de bloqueio geral). O limite em memória vale para uma instância; com mais instâncias, mover para o banco.
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

@@ -7,6 +7,7 @@ beforeEach(() => resetData(db));
 afterAll(() => db.$disconnect());
 
 const EXPECTED_TABLES = [
+  'Account',
   'ActivityLog',
   'AiUsage',
   'Business',
@@ -18,14 +19,16 @@ const EXPECTED_TABLES = [
   'Message',
   'PlanItem',
   'Product',
+  'Session',
   'Subscription',
   'Supplier',
   'Task',
   'User',
+  'Verification',
 ];
 
 describe('schema do banco', () => {
-  it('as migrations criam todas as tabelas previstas', async () => {
+  it('as migrations criam todas as tabelas previstas (MVP + Better Auth)', async () => {
     const rows = await db.$queryRaw<{ tablename: string }[]>`
       SELECT tablename FROM pg_tables
       WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'

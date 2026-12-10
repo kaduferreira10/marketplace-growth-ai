@@ -3,10 +3,25 @@ import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { loadEnv } from './config/env';
+import { createAuth } from './lib/auth';
+import { ConsoleEmailSender, ResendEmailSender } from './lib/email/senders';
 import { createPrismaClient, isDatabaseReachable } from './lib/prisma';
 
 const env = loadEnv();
 const db = createPrismaClient(env.DATABASE_URL);
+
+// Envio real só em produção; em desenvolvimento os e-mails aparecem no terminal.
+const email =
+  env.NODE_ENV === 'production' && env.RESEND_API_KEY && env.EMAIL_FROM
+    ? new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM)
+    : new ConsoleEmailSender();
+
+const auth = createAuth({
+  db,
+  email,
+  secret: env.BETTER_AUTH_SECRET,
+  baseURL: env.BETTER_AUTH_URL,
+});
 
 // Em produção, o mesmo serviço entrega o build do frontend (decisão D-013).
 const webDistPath =
@@ -14,7 +29,15 @@ const webDistPath =
     ? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist')
     : undefined;
 
-const app = createApp({ checkDatabase: () => isDatabaseReachable(db) }, { webDistPath });
+const app = createApp(
+  {
+    checkDatabase: () => isDatabaseReachable(db),
+    auth,
+    db,
+    appOrigin: new URL(env.BETTER_AUTH_URL).origin,
+  },
+  { webDistPath },
+);
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`API em execução na porta ${info.port} (${env.NODE_ENV})`);

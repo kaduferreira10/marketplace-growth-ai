@@ -62,7 +62,7 @@ Dependências aprovadas além desta tabela estão em `docs/decisions.md` (D-017 
 
 ## 5. Isolamento de dados (regra crítica)
 
-- O `userId` vem **exclusivamente** da sessão autenticada. Nunca do body, query ou params.
+- O `userId` vem **exclusivamente** da sessão autenticada (`requireAuth` em `apps/api/src/middleware/session.ts` → `c.get('user').id`). Nunca do body, query ou params.
 - Todo repository de dados do usuário recebe `userId` como parâmetro obrigatório e filtra por ele em **toda** consulta, inclusive em `update` e `delete` (`where: { id, userId }`).
 - Recurso de outro usuário responde **404** (não 403), para não revelar existência.
 - Todo módulo novo precisa de **teste de acesso cruzado**: usuário B não consegue ler, alterar ou excluir dados do usuário A.

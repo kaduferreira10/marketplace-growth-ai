@@ -2,12 +2,20 @@ import path from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { HealthResponse } from '@mgai/shared';
 import { Hono } from 'hono';
+import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
+import type { Auth } from './lib/auth';
+import type { Database } from './lib/prisma';
+import { createMeRoutes } from './modules/me/routes';
 
 export interface AppDeps {
   /** Verifica se o banco responde. */
   checkDatabase: () => Promise<boolean>;
+  auth: Auth;
+  db: Database;
+  /** Origem pública do app (ex.: https://app.exemplo.com.br), usada na proteção CSRF. */
+  appOrigin: string;
 }
 
 export interface AppOptions {
@@ -17,15 +25,17 @@ export interface AppOptions {
 
 /** Rotas sob `/api`. O tipo é exportado para o cliente RPC do frontend. */
 export function createApiRoutes(deps: AppDeps) {
-  return new Hono().get('/health', async (c) => {
-    const databaseOk = await deps.checkDatabase();
-    const body: HealthResponse = {
-      status: databaseOk ? 'ok' : 'degraded',
-      database: databaseOk ? 'ok' : 'error',
-      timestamp: new Date().toISOString(),
-    };
-    return c.json(body, databaseOk ? 200 : 503);
-  });
+  return new Hono()
+    .get('/health', async (c) => {
+      const databaseOk = await deps.checkDatabase();
+      const body: HealthResponse = {
+        status: databaseOk ? 'ok' : 'degraded',
+        database: databaseOk ? 'ok' : 'error',
+        timestamp: new Date().toISOString(),
+      };
+      return c.json(body, databaseOk ? 200 : 503);
+    })
+    .route('/me', createMeRoutes(deps.auth, deps.db));
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;
@@ -50,6 +60,12 @@ export function createApp(deps: AppDeps, options: AppOptions = {}) {
       },
     }),
   );
+
+  // Requisições que alteram dados só são aceitas a partir da origem do próprio app.
+  app.use('/api/*', csrf({ origin: deps.appOrigin }));
+
+  // Better Auth: cadastro, login, sessão, verificação de e-mail e recuperação de senha.
+  app.on(['GET', 'POST'], '/api/auth/*', (c) => deps.auth.handler(c.req.raw));
 
   app.route('/api', createApiRoutes(deps));
 

@@ -5,7 +5,7 @@
 // - Todas as tabelas de dados do usuário têm `userId` indexado e são apagadas em cascata com o usuário.
 // - Valores monetários em centavos (Int). Percentuais em pontos-base (Int; 1% = 100).
 // - IDs não sequenciais (cuid).
-// - Tabelas de sessão/conta do Better Auth serão adicionadas na Etapa 3.
+// - User, Session, Account e Verification seguem o modelo exigido pelo Better Auth (Etapa 3).
 
 generator client {
   provider = "prisma-client"
@@ -123,14 +123,18 @@ enum SubscriptionSource {
 
 /// Campos compatíveis com o modelo de usuário do Better Auth.
 model User {
-  id            String   @id @default(cuid())
-  name          String
-  email         String   @unique
-  emailVerified Boolean  @default(false)
-  image         String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  emailVerified   Boolean   @default(false)
+  image           String?
+  /// Aceite dos termos de uso e da política de privacidade no cadastro (RN-01).
+  termsAcceptedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
+  sessions      Session[]
+  accounts      Account[]
   profile       EntrepreneurProfile?
   business      Business?
   subscription  Subscription?
@@ -145,6 +149,55 @@ model User {
   messages      Message[]
   activities    ActivityLog[]
   aiUsages      AiUsage[]
+}
+
+/// Sessão de login (Better Auth). O token fica apenas no cookie httpOnly.
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Credenciais (Better Auth). Para e-mail e senha, `password` guarda apenas o hash.
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Tokens de verificação de e-mail e de redefinição de senha (Better Auth).
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
 /// Respostas do diagnóstico inicial (RN-02).
