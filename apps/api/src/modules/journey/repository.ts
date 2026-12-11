@@ -12,6 +12,9 @@ const journeyFields = {
   templateVersion: true,
 } as const;
 
+/** Campos editáveis só em tarefas avulsas. */
+export type TaskFields = { title?: string; description?: string | null; dueDate?: Date | null };
+
 const taskFields = {
   id: true,
   phase: true,
@@ -21,6 +24,7 @@ const taskFields = {
   status: true,
   order: true,
   source: true,
+  dueDate: true,
 } as const;
 
 export function createJourneyRepository(db: Database) {
@@ -56,17 +60,20 @@ export function createJourneyRepository(db: Database) {
       });
     },
 
-    /** Altera o status; ao concluir, registra a atividade na mesma transação. */
-    async setTaskStatus(
+    /** Altera a tarefa; ao concluir, registra a atividade na mesma transação. */
+    async updateTask(
       userId: UserId,
       taskId: string,
-      status: TaskStatus,
+      { status, ...fields }: TaskFields & { status?: TaskStatus },
       completedSummary: string | null,
     ) {
       return db.$transaction(async (tx) => {
         const updated = await tx.task.updateMany({
           where: ownedBy(userId, taskId),
-          data: { status, completedAt: status === 'DONE' ? new Date() : null },
+          data: {
+            ...fields,
+            ...(status ? { status, completedAt: status === 'DONE' ? new Date() : null } : {}),
+          },
         });
         if (updated.count > 0 && completedSummary) {
           await tx.activityLog.create({

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { CheckButton } from '../../components/ui/CheckButton';
 import type { JourneyTask } from './use-journeys';
 
 interface TaskItemProps {
@@ -25,19 +25,12 @@ export function TaskItem({ task, locked, pending, onChange }: TaskItemProps) {
 
   return (
     <li className="flex gap-3 py-3">
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={done}
-        aria-label={done ? `Desmarcar: ${task.title}` : `Marcar como feita: ${task.title}`}
+      <CheckButton
+        checked={done}
+        label={task.title}
         disabled={disabled || skipped}
-        onClick={() => onChange(done ? 'TODO' : 'DONE')}
-        className={`flex size-11 shrink-0 items-center justify-center rounded-lg border-2 transition-colors disabled:cursor-not-allowed ${
-          done ? 'border-brand-600 bg-brand-600 text-white' : 'border-border bg-surface'
-        } ${disabled ? 'opacity-60' : ''}`}
-      >
-        {done && <Check className="size-5" aria-hidden="true" />}
-      </button>
+        onToggle={() => onChange(done ? 'TODO' : 'DONE')}
+      />
       <div className="min-w-0 flex-1 space-y-1">
         <p
           className={`text-sm font-medium ${done || skipped ? 'text-text-muted line-through' : ''}`}

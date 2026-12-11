@@ -24,10 +24,29 @@ export const JOURNEY_PHASE_LABELS: Record<JourneyPhase, string> = {
 export const TASK_STATUSES = ['TODO', 'DOING', 'DONE', 'SKIPPED'] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-/** Status que o usuário pode definir numa tarefa da jornada (DOING fica para depois). */
-export const taskStatusUpdateSchema = z.object({
-  status: z.enum(['TODO', 'DONE', 'SKIPPED'], { error: 'Status inválido.' }),
-});
+/**
+ * Alteração de tarefa. Status: pendente, feita ou pulada (DOING fica para depois).
+ * Título, descrição e prazo só podem mudar em tarefas avulsas criadas pelo usuário.
+ */
+export const taskStatusUpdateSchema = z
+  .object({
+    status: z.enum(['TODO', 'DONE', 'SKIPPED'], { error: 'Status inválido.' }),
+    title: z
+      .string()
+      .trim()
+      .min(1, 'Informe título.')
+      .max(120, 'Título: use no máximo 120 caracteres.'),
+    description: z
+      .string()
+      .trim()
+      .max(1000, 'Descrição: use no máximo 1000 caracteres.')
+      .transform((v) => (v === '' ? null : v))
+      .nullable(),
+    dueDate: z.iso.date('Data inválida.').nullable(),
+  })
+  .partial()
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, 'Nada para alterar.');
 export type TaskStatusUpdate = z.infer<typeof taskStatusUpdateSchema>;
 
 /** Tarefa obrigatória resolvida: concluída ou pulada com confirmação (RN-03.5). */

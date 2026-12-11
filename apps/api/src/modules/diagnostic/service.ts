@@ -1,7 +1,7 @@
 import type { DiagnosticAnswers, DiagnosticDraft } from '@mgai/shared';
 import { AppError } from '../../lib/errors';
 import type { UserId } from '../../lib/user-scope';
-import type { createDiagnosticRepository } from './repository';
+import { MarketplaceRemovedError, type createDiagnosticRepository } from './repository';
 
 const alreadyCompleted = () =>
   new AppError(
@@ -27,6 +27,24 @@ export function createDiagnosticService(repo: ReturnType<typeof createDiagnostic
 
     async saveDraft(userId: UserId, draft: DiagnosticDraft) {
       if (!(await repo.saveDraft(userId, draft))) throw alreadyCompleted();
+    },
+
+    async updateAnswers(userId: UserId, answers: DiagnosticAnswers) {
+      try {
+        const result = await repo.updateAnswers(userId, answers);
+        if (result === 'NOT_COMPLETED') {
+          throw new AppError(409, 'DIAGNOSTIC_REQUIRED', 'Conclua o diagnóstico inicial primeiro.');
+        }
+      } catch (err) {
+        if (err instanceof MarketplaceRemovedError) {
+          throw new AppError(
+            409,
+            'MARKETPLACE_REMOVAL_NOT_ALLOWED',
+            'Um marketplace com jornada iniciada não pode ser removido.',
+          );
+        }
+        throw err;
+      }
     },
 
     async complete(userId: UserId, answers: DiagnosticAnswers) {

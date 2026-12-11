@@ -9,6 +9,12 @@ import { SignInPage } from '../features/auth/SignInPage';
 import { SignUpPage } from '../features/auth/SignUpPage';
 import { useCurrentUser, useMe } from '../features/auth/use-me';
 import { BusinessPage } from '../features/business/BusinessPage';
+import { HistoryPage } from '../features/business/HistoryPage';
+import { PlanPage } from '../features/business/PlanPage';
+import { ProductsPage } from '../features/business/ProductsPage';
+import { ProfilePage } from '../features/business/ProfilePage';
+import { SuppliersPage } from '../features/business/SuppliersPage';
+import { TasksPage } from '../features/business/TasksPage';
 import { StrategistPage, ToolsPage } from '../features/coming-soon/ComingSoonPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
@@ -68,6 +74,12 @@ export const router = createBrowserRouter([
               { path: '/jornada/:id', element: <JourneyDetailPage /> },
               { path: '/ferramentas', element: <ToolsPage /> },
               { path: '/meu-negocio', element: <BusinessPage /> },
+              { path: '/meu-negocio/perfil', element: <ProfilePage /> },
+              { path: '/meu-negocio/produtos', element: <ProductsPage /> },
+              { path: '/meu-negocio/fornecedores', element: <SuppliersPage /> },
+              { path: '/meu-negocio/planejamento', element: <PlanPage /> },
+              { path: '/meu-negocio/tarefas', element: <TasksPage /> },
+              { path: '/meu-negocio/historico', element: <HistoryPage /> },
               { path: '/configuracoes', element: <SettingsPage /> },
             ],
           },

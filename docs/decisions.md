@@ -189,6 +189,18 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Atividades:** tarefa concluída (uma vez por conclusão) e fase concluída.
 - **Fora desta etapa:** tarefas próprias do usuário e tarefas sugeridas pela IA (RN-03.9) ficam para as Etapas 6 e 9.
 
+## D-023 · Meu negócio e planejador
+
+- **Data:** 2026-12-11 · **Status:** Aprovada (Etapa 6 autorizada pelo responsável).
+- **Meu negócio** vira uma página de entrada com seis subpáginas: Perfil (nome, nicho e descrição do negócio; respostas do diagnóstico), Produtos, Fornecedores, Planejamento (metas, investimentos e decisões), Tarefas e Histórico.
+- **Edição do diagnóstico depois de concluído** (`PUT /api/diagnostic/answers`, respostas completas): marketplaces só podem ser **acrescentados**; cada novo ganha sua jornada com as tarefas do template vigente. Remover um marketplace com jornada é recusado (409), para não perder progresso. Tudo numa transação.
+- **Produtos:** situação (ideia, em validação, à venda, pausado, descontinuado), custo por unidade em centavos (opcional) e fornecedor opcional, que precisa ser do próprio usuário (senão 400). Excluir um fornecedor mantém os produtos, sem fornecedor. O campo `pricing` fica para a calculadora (Etapa 7).
+- **Planejamento:** um único cadastro (`PlanItem`) com o tipo fixo após criado. O total de investimentos não cancelados é comparado ao capital informado no diagnóstico, com aviso quando passa. Decisões usam a data como "data da decisão" e a descrição como justificativa.
+- **Tarefas (RN-10.1):** o quadro mostra as tarefas avulsas e as da **fase atual** de cada jornada em andamento, com filtro (todas, minhas, da jornada). Tarefas da jornada só podem ser marcadas (409 ao tentar editar texto) e não podem ser excluídas; as avulsas podem ser editadas e excluídas. Marcar continua passando pelas travas de fase da Etapa 5.
+- **Histórico:** paginado (20 por página, cursor), do mais recente ao mais antigo. Novas atividades: produto cadastrado e decisão registrada.
+- **Interface:** cadastro e edição no próprio lugar da lista (sem janelas sobrepostas), melhor no celular; exclusão pede confirmação.
+- Sem dependências novas.
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

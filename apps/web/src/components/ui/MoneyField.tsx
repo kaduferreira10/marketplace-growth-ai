@@ -5,14 +5,14 @@ import { TextField } from './TextField';
 interface MoneyFieldProps {
   label: string;
   hint?: string;
-  cents: number | undefined;
-  /** Recebe undefined enquanto o texto não for um valor válido. */
-  onChange: (cents: number | undefined) => void;
+  cents: number | null | undefined;
+  /** Recebe undefined enquanto o texto não for um valor válido (o texto vem junto). */
+  onChange: (cents: number | undefined, text: string) => void;
 }
 
 /** Campo em reais; o valor sai em centavos inteiros. */
 export function MoneyField({ label, hint, cents, onChange }: MoneyFieldProps) {
-  const [text, setText] = useState(cents === undefined ? '' : centsToInput(cents));
+  const [text, setText] = useState(cents == null ? '' : centsToInput(cents));
   const invalid = text.trim() !== '' && parseBrlToCents(text) === null;
 
   return (
@@ -27,7 +27,7 @@ export function MoneyField({ label, hint, cents, onChange }: MoneyFieldProps) {
         aria-invalid={invalid}
         onChange={(e) => {
           setText(e.target.value);
-          onChange(parseBrlToCents(e.target.value) ?? undefined);
+          onChange(parseBrlToCents(e.target.value) ?? undefined, e.target.value);
         }}
       />
       {invalid && (

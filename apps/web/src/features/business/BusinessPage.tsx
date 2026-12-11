@@ -1,40 +1,11 @@
-import {
-  formatCents,
-  MARKETPLACE_LABELS,
-  SALES_EXPERIENCE_LABELS,
-  type DiagnosticDraft,
-} from '@mgai/shared';
+import { ChevronRight } from 'lucide-react';
+import { Link } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
-import { Card } from '../../components/ui/Card';
-import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
 import { useDashboard } from '../dashboard/use-dashboard';
-import { useDiagnostic } from '../diagnostic/use-diagnostic';
+import { BUSINESS_SECTIONS } from './sections';
 
-const yesNo = (value: boolean | undefined) => (value === undefined ? '—' : value ? 'Sim' : 'Não');
-
-function rows(a: DiagnosticDraft): [string, string][] {
-  return [
-    ['Experiência', a.salesExperience ? SALES_EXPERIENCE_LABELS[a.salesExperience] : '—'],
-    ['Marketplaces', a.marketplaces?.map((m) => MARKETPLACE_LABELS[m]).join(', ') ?? '—'],
-    [
-      'Capital para começar',
-      a.capitalAvailableCents !== undefined ? formatCents(a.capitalAvailableCents) : '—',
-    ],
-    ['Tempo por semana', a.hoursPerWeek !== undefined ? `${a.hoursPerWeek} h` : '—'],
-    [
-      'Objetivo de faturamento mensal',
-      a.revenueGoalCents !== undefined ? formatCents(a.revenueGoalCents) : '—',
-    ],
-    ['Nichos de interesse', a.nichesOfInterest?.join(', ') ?? '—'],
-    ['Já tem produtos', yesNo(a.hasProducts)],
-    ['Já tem fornecedores', yesNo(a.hasSuppliers)],
-    ['Principais dificuldades', a.mainDifficulties?.join(', ') ?? '—'],
-  ];
-}
-
-/** Meu negócio: por enquanto, as respostas do diagnóstico (edição e cadastros na Etapa 6). */
+/** Meu negócio: entrada para perfil, cadastros, planejamento, tarefas e histórico. */
 export function BusinessPage() {
-  const diagnostic = useDiagnostic();
   const dashboard = useDashboard();
 
   return (
@@ -43,28 +14,25 @@ export function BusinessPage() {
         title="Meu negócio"
         description={dashboard.data?.business?.name ?? 'Informações do seu negócio.'}
       />
-      {diagnostic.isPending ? (
-        <LoadingBlock />
-      ) : diagnostic.isError ? (
-        <ErrorBlock onRetry={() => diagnostic.refetch()} />
-      ) : (
-        <div className="space-y-4">
-          <Card className="space-y-4">
-            <h2 className="font-semibold">Seu perfil empreendedor</h2>
-            <dl className="divide-y divide-border text-sm">
-              {rows(diagnostic.data.answers).map(([label, value]) => (
-                <div key={label} className="grid gap-1 py-2.5 sm:grid-cols-2">
-                  <dt className="text-text-muted">{label}</dt>
-                  <dd className="font-medium break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
-          <p className="text-sm text-text-muted">
-            Em breve: editar estas respostas e cadastrar produtos, custos, fornecedores e metas.
-          </p>
-        </div>
-      )}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {BUSINESS_SECTIONS.map(({ path, title, description, icon: Icon }) => (
+          <li key={path}>
+            <Link
+              to={`/meu-negocio/${path}`}
+              className="flex min-h-16 items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-sm hover:border-brand-500"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{title}</span>
+                <span className="block text-sm text-text-muted">{description}</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-text-muted" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

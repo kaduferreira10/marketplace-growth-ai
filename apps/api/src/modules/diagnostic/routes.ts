@@ -16,6 +16,10 @@ export function createDiagnosticRoutes(auth: Auth, db: Database) {
       await service.saveDraft(c.get('user').id, c.req.valid('json'));
       return c.json({ ok: true });
     })
+    .put('/answers', jsonBody(diagnosticAnswersSchema), async (c) => {
+      await service.updateAnswers(c.get('user').id, c.req.valid('json'));
+      return c.json({ ok: true });
+    })
     .post('/complete', jsonBody(diagnosticAnswersSchema), async (c) => {
       await service.complete(c.get('user').id, c.req.valid('json'));
       return c.json({ ok: true }, 201);

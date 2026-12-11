@@ -8,10 +8,16 @@ import { secureHeaders } from 'hono/secure-headers';
 import type { Auth } from './lib/auth';
 import type { Database } from './lib/prisma';
 import { AppError } from './lib/errors';
+import { createActivityRoutes } from './modules/activities/routes';
+import { createBusinessRoutes } from './modules/business/routes';
 import { createDashboardRoutes } from './modules/dashboard/routes';
 import { createDiagnosticRoutes } from './modules/diagnostic/routes';
-import { createJourneyRoutes, createTaskRoutes } from './modules/journey/routes';
+import { createJourneyRoutes } from './modules/journey/routes';
 import { createMeRoutes } from './modules/me/routes';
+import { createPlanRoutes } from './modules/plan/routes';
+import { createProductRoutes } from './modules/products/routes';
+import { createSupplierRoutes } from './modules/suppliers/routes';
+import { createTaskRoutes } from './modules/tasks/routes';
 
 export interface AppDeps {
   /** Verifica se o banco responde. */
@@ -43,7 +49,12 @@ export function createApiRoutes(deps: AppDeps) {
     .route('/diagnostic', createDiagnosticRoutes(deps.auth, deps.db))
     .route('/dashboard', createDashboardRoutes(deps.auth, deps.db))
     .route('/journeys', createJourneyRoutes(deps.auth, deps.db))
-    .route('/tasks', createTaskRoutes(deps.auth, deps.db));
+    .route('/tasks', createTaskRoutes(deps.auth, deps.db))
+    .route('/business', createBusinessRoutes(deps.auth, deps.db))
+    .route('/suppliers', createSupplierRoutes(deps.auth, deps.db))
+    .route('/products', createProductRoutes(deps.auth, deps.db))
+    .route('/plan-items', createPlanRoutes(deps.auth, deps.db))
+    .route('/activities', createActivityRoutes(deps.auth, deps.db));
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;

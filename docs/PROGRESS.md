@@ -4,18 +4,60 @@
 
 ## Estado atual
 
-**Etapa 5 — Jornada e dashboard: concluída (aguardando revisão; conteúdo das jornadas aguardando revisão do responsável).** Próxima: Etapa 6 — Meu negócio e planejador.
+**Etapa 6 — Meu negócio e planejador: concluída (aguardando revisão).** Próxima: Etapa 7 — Calculadora de precificação.
 
 ## Etapas concluídas
 
-| Etapa                       | Data       | Commit               | Resumo                                                               |
-| --------------------------- | ---------- | -------------------- | -------------------------------------------------------------------- |
-| 0 — Documentação e decisões | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                        |
-| 1 — Fundação                | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória          |
-| 2 — Banco de dados          | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real  |
-| 3 — Autenticação            | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso |
-| 4 — Estrutura e diagnóstico | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo |
-| 5 — Jornada e dashboard     | 2026-12-11 | _a registrar_        | Templates v1, tarefas, progresso, fases, próxima ação, Início        |
+| Etapa                        | Data       | Commit               | Resumo                                                                            |
+| ---------------------------- | ---------- | -------------------- | --------------------------------------------------------------------------------- |
+| 0 — Documentação e decisões  | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                                     |
+| 1 — Fundação                 | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória                       |
+| 2 — Banco de dados           | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real               |
+| 3 — Autenticação             | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso              |
+| 4 — Estrutura e diagnóstico  | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo              |
+| 5 — Jornada e dashboard      | 2026-12-11 | `48ce9f7`            | Templates v1, tarefas, progresso, fases, próxima ação, Início                     |
+| 6 — Meu negócio e planejador | 2026-12-11 | _a registrar_        | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico |
+
+## Etapa 6 — Meu negócio e planejador
+
+### Realizado
+
+- **Meu negócio** (D-023): página de entrada com Perfil, Produtos, Fornecedores, Planejamento, Tarefas e Histórico.
+- **Perfil:** nome, nicho e descrição do negócio; edição das respostas do diagnóstico. Marketplace acrescentado ganha jornada; remover um com jornada é recusado.
+- **Produtos:** situação, custo por unidade e fornecedor. **Fornecedores:** contato, onde encontrou, observações e quantos produtos estão ligados.
+- **Planejamento:** metas (valor e data-alvo), investimentos (total planejado comparado ao capital, com aviso quando passa) e decisões (data e justificativa).
+- **Tarefas:** tarefas avulsas (criar, editar, prazo, marcar, excluir) e as da fase atual de cada jornada no mesmo quadro, com filtro.
+- **Histórico** completo, paginado. Novas atividades: produto cadastrado e decisão registrada.
+- **API:** `GET/PATCH /api/business`; `GET/POST/PATCH/DELETE` em `/api/suppliers`, `/api/products`, `/api/plan-items` (filtro `kind`) e `/api/tasks` (filtro `scope`); `PUT /api/diagnostic/answers`; `GET /api/activities`. A antiga `PATCH /api/tasks/:id` passou para o módulo de tarefas e aceita título, descrição e prazo nas tarefas avulsas.
+- Schemas compartilhados em `packages/shared/src/business.ts`. Componentes novos: `TextArea`, `SelectField`, `CheckButton` (também usado na jornada), lista editável. Sem migration e sem dependências novas.
+- Documentação: D-023.
+
+### Testes realizados
+
+| Verificação                                                                                                                                                                                           | Resultado                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `pnpm test` — 107 testes (shared 25, api 82)                                                                                                                                                          | ✅ passou                                      |
+| Negócio: lê e altera; texto vazio apaga; campos desconhecidos → 400; sem diagnóstico → 409                                                                                                            | ✅                                             |
+| Edição do diagnóstico: marketplace novo cria jornada com tarefas; remover → 409 e nada muda (transação desfeita)                                                                                      | ✅                                             |
+| Fornecedor e produto: cadastro, edição, exclusão; excluir fornecedor mantém o produto; custo negativo e fornecedor inexistente → 400                                                                  | ✅                                             |
+| Planejamento: total de investimentos sem os cancelados, capital do perfil; tipo não muda; filtro inválido → 400                                                                                       | ✅                                             |
+| Tarefas: avulsas e da fase atual com filtro; editar/excluir só avulsas (409/404 nas da jornada); atividade ao concluir                                                                                | ✅                                             |
+| Histórico: páginas de 20, do mais recente ao mais antigo                                                                                                                                              | ✅                                             |
+| **Acesso cruzado:** B não altera nem exclui fornecedor, produto, item do plano ou tarefa de A (404), não usa o fornecedor de A, não vê nada de A nas listas, totais e histórico (nem com cursor de A) | ✅                                             |
+| **Mutação:** sem o filtro de usuário na alteração de produtos ou no total de investimentos, o teste de acesso cruzado falha                                                                           | ✅                                             |
+| Navegador (iPhone 13): perfil, diagnóstico, fornecedor, produto, investimentos, decisão, meta, tarefas, filtro, histórico (24 verificações)                                                           | ✅                                             |
+| Sem rolagem lateral no celular em todas as telas novas; computador conferido                                                                                                                          | ✅                                             |
+| Erros no console                                                                                                                                                                                      | ✅ só o 409 esperado da remoção de marketplace |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                      | ✅                                             |
+| CI desta etapa                                                                                                                                                                                        | ⏳ executa após o push                         |
+
+### Problemas pendentes
+
+1. **Revisão do conteúdo das jornadas v1** pelo responsável (RN-03.8).
+2. Tarefas sugeridas pela IA (RN-03.9) e visão da memória do negócio (RN-06.4): Etapa 9.
+3. `docs/product-requirements.md` ainda não está no repositório; itens **[A DEFINIR]** em `business-rules.md`.
+4. Homologação: cabeçalho de IP real no Railway (D-020), Resend, Neon. Textos definitivos de Termos e Privacidade (Etapa 11).
+5. Pacote do frontend passou do tamanho de aviso do Vite: dividir por rotas quando for conveniente.
 
 ## Etapa 5 — Jornada e dashboard
 
@@ -51,7 +93,7 @@
 | Página sem rolagem lateral no celular (Início, Minha jornada, tela da jornada)                                                                             | ✅                                                   |
 | Erros no console                                                                                                                                           | ✅ só o 404 esperado do teste de jornada inexistente |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                           | ✅                                                   |
-| CI desta etapa                                                                                                                                             | ⏳ executa após o push                               |
+| CI desta etapa                                                                                                                                             | ✅ passou (run 48762167708)                          |
 
 ### Problemas pendentes
 
@@ -64,7 +106,7 @@
 
 ## Próxima tarefa recomendada
 
-**Etapa 6 — Meu negócio e planejador:** perfil comercial (incluindo nome do negócio e edição das respostas do diagnóstico), produtos, custos, fornecedores, metas, investimento, decisões, tarefas avulsas e histórico.
+**Etapa 7 — Calculadora de precificação:** cálculo em `packages/shared`, perfis de taxa informados pelo usuário com fonte e data (nenhuma taxa inventada), simulações e salvar no produto (RN-07).
 
 ## Etapa 4 — Estrutura do app e diagnóstico
 

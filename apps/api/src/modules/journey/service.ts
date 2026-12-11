@@ -8,6 +8,7 @@ import {
   nextPhase,
   type TaskStatusUpdate,
 } from '@mgai/shared';
+import { dateField } from '../../lib/dates';
 import { AppError } from '../../lib/errors';
 import { requireAffected, requireFound, type UserId } from '../../lib/user-scope';
 import type { JourneyRecord, JourneyRepository } from './repository';
@@ -91,9 +92,22 @@ export function createJourneyService(repo: JourneyRepository) {
      * Marca, desmarca ou pula uma tarefa. Fases futuras podem ser adiantadas ("já fiz" —
      * RN-03.6); fases concluídas ficam travadas. Pular exige confirmação na interface.
      */
-    async updateTask(userId: UserId, taskId: string, { status }: TaskStatusUpdate) {
+    async updateTask(
+      userId: UserId,
+      taskId: string,
+      { status, dueDate, ...fields }: TaskStatusUpdate,
+    ) {
       const task = requireFound(await repo.findTask(userId, taskId));
       const { journey } = task;
+      const editsContent =
+        fields.title !== undefined || fields.description !== undefined || dueDate !== undefined;
+      if (editsContent && journey) {
+        throw new AppError(
+          409,
+          'TASK_NOT_EDITABLE',
+          'Tarefas da jornada não podem ser editadas, só marcadas.',
+        );
+      }
       if (journey && task.phase) {
         const locked =
           journey.completedAt !== null ||
@@ -104,7 +118,14 @@ export function createJourneyService(repo: JourneyRepository) {
         status === 'DONE' && task.status !== 'DONE'
           ? `Tarefa concluída: ${task.title}${journey ? ` (${MARKETPLACE_LABELS[journey.marketplace]})` : ''}.`
           : null;
-      requireAffected(await repo.setTaskStatus(userId, taskId, status, completedSummary));
+      requireAffected(
+        await repo.updateTask(
+          userId,
+          taskId,
+          { ...fields, status, dueDate: dateField(dueDate) },
+          completedSummary,
+        ),
+      );
     },
 
     /** Conclui a fase atual quando os critérios são atendidos (RN-03.5). */
