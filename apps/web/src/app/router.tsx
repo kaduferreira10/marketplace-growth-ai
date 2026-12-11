@@ -15,13 +15,16 @@ import { ProductsPage } from '../features/business/ProductsPage';
 import { ProfilePage } from '../features/business/ProfilePage';
 import { SuppliersPage } from '../features/business/SuppliersPage';
 import { TasksPage } from '../features/business/TasksPage';
-import { StrategistPage, ToolsPage } from '../features/coming-soon/ComingSoonPage';
+import { StrategistPage } from '../features/coming-soon/ComingSoonPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
 import { JourneyDetailPage } from '../features/journey/JourneyDetailPage';
 import { JourneyPage } from '../features/journey/JourneyPage';
 import { PrivacyPage, TermsPage } from '../features/legal/LegalPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { FeeProfilesPage } from '../features/tools/FeeProfilesPage';
+import { PricingPage } from '../features/tools/PricingPage';
+import { ToolsPage } from '../features/tools/ToolsPage';
 
 function LoadError() {
   return (
@@ -73,6 +76,8 @@ export const router = createBrowserRouter([
               { path: '/jornada', element: <JourneyPage /> },
               { path: '/jornada/:id', element: <JourneyDetailPage /> },
               { path: '/ferramentas', element: <ToolsPage /> },
+              { path: '/ferramentas/precificacao', element: <PricingPage /> },
+              { path: '/ferramentas/taxas', element: <FeeProfilesPage /> },
               { path: '/meu-negocio', element: <BusinessPage /> },
               { path: '/meu-negocio/perfil', element: <ProfilePage /> },
               { path: '/meu-negocio/produtos', element: <ProductsPage /> },

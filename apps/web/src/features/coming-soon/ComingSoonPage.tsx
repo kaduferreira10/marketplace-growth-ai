@@ -36,16 +36,3 @@ export function StrategistPage() {
     />
   );
 }
-
-export function ToolsPage() {
-  return (
-    <ComingSoonPage
-      title="Ferramentas"
-      description="Ferramentas práticas para o dia a dia da loja."
-      items={[
-        'Calculadora de preço, com as taxas que você cadastrar a partir das fontes oficiais.',
-        'Gerador de anúncios para Shopee e Mercado Livre.',
-      ]}
-    />
-  );
-}

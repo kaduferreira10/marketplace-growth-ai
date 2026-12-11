@@ -12,7 +12,8 @@ import { CheckButton } from '../../components/ui/CheckButton';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
 import { TextArea } from '../../components/ui/TextArea';
 import { TextField } from '../../components/ui/TextField';
-import { EditableList, firstIssue, formatDate, FormCard } from './EditableList';
+import { EditableList, firstIssue, FormCard } from '../../components/ui/EditableList';
+import { formatDate } from '../../lib/dates';
 import { BACK_TO_BUSINESS } from './sections';
 import {
   useCreateTask,

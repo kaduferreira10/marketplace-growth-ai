@@ -1,4 +1,5 @@
 import {
+  formatBps,
   formatCents,
   PRODUCT_STATUS_LABELS,
   PRODUCT_STATUSES,
@@ -13,7 +14,7 @@ import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
 import { SelectField } from '../../components/ui/SelectField';
 import { TextArea } from '../../components/ui/TextArea';
 import { TextField } from '../../components/ui/TextField';
-import { EditableList, firstIssue, FormCard } from './EditableList';
+import { EditableList, firstIssue, FormCard } from '../../components/ui/EditableList';
 import { BACK_TO_BUSINESS } from './sections';
 import {
   useDeleteProduct,
@@ -133,6 +134,18 @@ export function ProductsPage() {
               <p className="text-text-muted">
                 Custo: {item.costCents === null ? 'não informado' : formatCents(item.costCents)}
                 {item.supplier && ` · ${item.supplier.name}`}
+              </p>
+              <p className="text-text-muted">
+                {item.pricing
+                  ? `Preço salvo: ${formatCents(item.pricing.chosen.priceCents)} · margem ${formatBps(item.pricing.chosen.marginBps)}`
+                  : 'Preço ainda não calculado'}
+                {' · '}
+                <Link
+                  to={`/ferramentas/precificacao?produto=${item.id}`}
+                  className="font-medium text-brand-600 underline underline-offset-2"
+                >
+                  {item.pricing ? 'Recalcular' : 'Calcular preço'}
+                </Link>
               </p>
               {item.description && (
                 <p className="text-text-muted break-words">{item.description}</p>

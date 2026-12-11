@@ -4,19 +4,59 @@
 
 ## Estado atual
 
-**Etapa 6 — Meu negócio e planejador: concluída (aguardando revisão).** Próxima: Etapa 7 — Calculadora de precificação.
+**Etapa 7 — Calculadora de precificação: concluída (aguardando revisão).** Próxima: Etapa 8 — Núcleo de IA.
 
 ## Etapas concluídas
 
-| Etapa                        | Data       | Commit               | Resumo                                                                            |
-| ---------------------------- | ---------- | -------------------- | --------------------------------------------------------------------------------- |
-| 0 — Documentação e decisões  | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                                     |
-| 1 — Fundação                 | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória                       |
-| 2 — Banco de dados           | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real               |
-| 3 — Autenticação             | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso              |
-| 4 — Estrutura e diagnóstico  | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo              |
-| 5 — Jornada e dashboard      | 2026-12-11 | `48ce9f7`            | Templates v1, tarefas, progresso, fases, próxima ação, Início                     |
-| 6 — Meu negócio e planejador | 2026-12-11 | _a registrar_        | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico |
+| Etapa                           | Data       | Commit               | Resumo                                                                              |
+| ------------------------------- | ---------- | -------------------- | ----------------------------------------------------------------------------------- |
+| 0 — Documentação e decisões     | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                                       |
+| 1 — Fundação                    | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória                         |
+| 2 — Banco de dados              | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real                 |
+| 3 — Autenticação                | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso                |
+| 4 — Estrutura e diagnóstico     | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo                |
+| 5 — Jornada e dashboard         | 2026-12-11 | `48ce9f7`            | Templates v1, tarefas, progresso, fases, próxima ação, Início                       |
+| 6 — Meu negócio e planejador    | 2026-12-11 | _a registrar_        | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico   |
+| 7 — Calculadora de precificação | 2026-12-11 | _a registrar_        | Fórmulas RN-07, perfis de taxa com fonte e data, simulações, preço salvo no produto |
+
+## Etapa 7 — Calculadora de precificação
+
+### Realizado
+
+- **Cálculo** (D-024) em `packages/shared`: preço sugerido, custo total, lucro e margem pelas fórmulas do RN-07, em centavos e pontos-base; aviso quando impostos, taxa e margem somam 100% ou mais.
+- **Calculadora** (Ferramentas): custos, taxa (de um perfil ou digitada), impostos e margem; resultado na hora; simulações (−10% a +10%) e um preço livre; explicação de margem e markup; aviso de que o resultado é estimado.
+- **Taxas dos marketplaces:** perfis cadastrados por você com fonte, link opcional e data; a origem aparece sempre; aviso depois de 90 dias (prazo provisório).
+- **Salvar no produto:** com o preço sugerido ou o testado; ficam registrados custos, margem e a origem da taxa. Produtos mostram o preço salvo e o link "Recalcular", que retoma o cálculo.
+- **API:** `GET/POST/PATCH/DELETE /api/fee-profiles`; `GET /api/products/:id`; `PUT /api/products/:id/pricing`. Nova atividade: preço salvo.
+- Componentes: `PercentField`; lista editável e datas movidas para `components/ui` e `lib`, usadas por Meu negócio e Ferramentas. Sem migration e sem dependências novas.
+- Documentação: D-024, nota no RN-08.4.
+
+### Testes realizados
+
+| Verificação                                                                                                                                                                        | Resultado              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `pnpm test` — 124 testes (shared 35, api 89)                                                                                                                                       | ✅ passou              |
+| Fórmulas com exemplo calculado à mão (R$ 43,34), divisão exata, prejuízo e margem negativa, inviável, simulações                                                                   | ✅                     |
+| 2.000 combinações: o sugerido cobre a margem e um centavo a menos não cobre                                                                                                        | ✅                     |
+| **Mutação:** arredondamento comum no lugar de "para cima" → testes falham                                                                                                          | ✅                     |
+| Percentuais no padrão brasileiro (12,5 → 1.250 pontos-base)                                                                                                                        | ✅                     |
+| Perfis: fonte obrigatória, data no futuro, 100% e link não http(s) recusados                                                                                                       | ✅                     |
+| Salvar no produto: perfil prevalece sobre taxa digitada; origem registrada e mantida após excluir o perfil; preço escolhido; inviável → 400; JSON desconhecido lido como null      | ✅                     |
+| **Acesso cruzado:** B não lê, altera, exclui nem usa o perfil de A; não lê nem salva preço no produto de A                                                                         | ✅                     |
+| **Mutação:** sem o filtro de usuário na busca do perfil, o teste de acesso cruzado falha                                                                                           | ✅                     |
+| Navegador (iPhone 13): taxa com fonte e aviso, calculadora a partir do produto, R$ 43,34, preço testado, inviável, campo inválido, salvar, recalcular, histórico (19 verificações) | ✅                     |
+| Sem rolagem lateral no celular; computador em duas colunas                                                                                                                         | ✅                     |
+| Erros no console                                                                                                                                                                   | ✅ nenhum              |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                   | ✅                     |
+| CI desta etapa                                                                                                                                                                     | ⏳ executa após o push |
+
+### Problemas pendentes
+
+1. **Prazo do aviso de taxa antiga:** 90 dias aplicado provisoriamente; confirme ou indique outro (RN-08.4).
+2. **Revisão do conteúdo das jornadas v1** pelo responsável (RN-03.8).
+3. `docs/product-requirements.md` ainda não está no repositório; demais itens **[A DEFINIR]** em `business-rules.md`.
+4. Homologação: cabeçalho de IP real no Railway (D-020), Resend, Neon. Textos definitivos de Termos e Privacidade (Etapa 11).
+5. Pacote do frontend acima do tamanho de aviso do Vite: dividir por rotas quando for conveniente.
 
 ## Etapa 6 — Meu negócio e planejador
 
@@ -106,7 +146,7 @@
 
 ## Próxima tarefa recomendada
 
-**Etapa 7 — Calculadora de precificação:** cálculo em `packages/shared`, perfis de taxa informados pelo usuário com fonte e data (nenhuma taxa inventada), simulações e salvar no produto (RN-07).
+**Etapa 8 — Núcleo de IA:** interface `LlmProvider`, adaptador Anthropic, chat com streaming, montagem de contexto, registro de uso, verificação de limites, testes de custo e escolha dos modelos (`docs/roadmap.md`). Exige autorização da integração e a chave da API da Anthropic, só no servidor.
 
 ## Etapa 4 — Estrutura do app e diagnóstico
 

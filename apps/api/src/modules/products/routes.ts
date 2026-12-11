@@ -1,4 +1,4 @@
-import { productInputSchema } from '@mgai/shared';
+import { productInputSchema, savePricingSchema } from '@mgai/shared';
 import { Hono } from 'hono';
 import type { Auth } from '../../lib/auth';
 import type { Database } from '../../lib/prisma';
@@ -13,6 +13,10 @@ export function createProductRoutes(auth: Auth, db: Database) {
     .get('/', async (c) => c.json(await service.list(c.get('user').id)))
     .post('/', jsonBody(productInputSchema), async (c) =>
       c.json(await service.create(c.get('user').id, c.req.valid('json')), 201),
+    )
+    .get('/:id', async (c) => c.json(await service.get(c.get('user').id, c.req.param('id'))))
+    .put('/:id/pricing', jsonBody(savePricingSchema), async (c) =>
+      c.json(await service.savePricing(c.get('user').id, c.req.param('id'), c.req.valid('json'))),
     )
     .patch('/:id', jsonBody(productInputSchema), async (c) =>
       c.json(await service.update(c.get('user').id, c.req.param('id'), c.req.valid('json'))),

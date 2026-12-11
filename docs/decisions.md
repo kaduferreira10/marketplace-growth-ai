@@ -201,6 +201,16 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Interface:** cadastro e edição no próprio lugar da lista (sem janelas sobrepostas), melhor no celular; exclusão pede confirmação.
 - Sem dependências novas.
 
+## D-024 · Calculadora de precificação e taxas
+
+- **Data:** 2026-12-11 · **Status:** Aprovada (Etapa 7 autorizada pelo responsável).
+- **Cálculo** em `packages/shared/src/pricing.ts`, exatamente as fórmulas do RN-07, em centavos e pontos-base. O preço sugerido é arredondado para cima no centavo; a parte percentual do custo é arredondada ao centavo mais próximo; a margem exibida é arredondada ao ponto-base. O custo do produto precisa ser maior que zero. Simulações: −10%, −5%, sugerido, +5%, +10% e um preço livre.
+- **Perfis de taxa (RN-08):** cadastrados pelo usuário, com fonte e data obrigatórias; link opcional só `http(s)`; data de verificação não pode estar no futuro. Nenhum valor é fornecido pela plataforma. A interface sempre mostra "Taxa informada por você — verificada em DD/MM/AAAA".
+- **Aviso de taxa antiga:** depois de **90 dias**, a sugestão do RN-08.4, aplicada provisoriamente numa constante (`FEE_PROFILE_STALE_DAYS`) até o responsável confirmar o prazo.
+- **Cálculo salvo no produto** (`PUT /api/products/:id/pricing`): a API recalcula tudo; com perfil, valem os valores do perfil (do próprio usuário) e uma cópia da origem fica gravada, então excluir o perfil depois não apaga o registro. O JSON (`Product.pricing`, versão 1) é validado na leitura. Gera a atividade "Preço salvo".
+- **Onde fica:** Ferramentas → Calculadora de preço e Taxas dos marketplaces. O gerador de anúncios continua "em breve".
+- Sem migration e sem dependências novas.
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

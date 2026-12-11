@@ -16,7 +16,7 @@ import { TextArea } from '../../components/ui/TextArea';
 import { TextField } from '../../components/ui/TextField';
 import { STEPS } from '../diagnostic/steps';
 import { useDiagnostic } from '../diagnostic/use-diagnostic';
-import { firstIssue, FormCard } from './EditableList';
+import { firstIssue, FormCard } from '../../components/ui/EditableList';
 import { BACK_TO_BUSINESS } from './sections';
 import { useBusiness, useUpdateBusiness, useUpdateDiagnosticAnswers } from './use-business';
 

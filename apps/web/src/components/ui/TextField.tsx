@@ -16,7 +16,7 @@ export function TextField({ label, hint, className = '', ...props }: TextFieldPr
       <input
         id={id}
         aria-describedby={hintId}
-        className={`block min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 ${className}`}
+        className={`block min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-surface-muted disabled:text-text-muted ${className}`}
         {...props}
       />
       {hint && (

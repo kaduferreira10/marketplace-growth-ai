@@ -12,6 +12,7 @@ import { createActivityRoutes } from './modules/activities/routes';
 import { createBusinessRoutes } from './modules/business/routes';
 import { createDashboardRoutes } from './modules/dashboard/routes';
 import { createDiagnosticRoutes } from './modules/diagnostic/routes';
+import { createFeeProfileRoutes } from './modules/fee-profiles/routes';
 import { createJourneyRoutes } from './modules/journey/routes';
 import { createMeRoutes } from './modules/me/routes';
 import { createPlanRoutes } from './modules/plan/routes';
@@ -54,7 +55,8 @@ export function createApiRoutes(deps: AppDeps) {
     .route('/suppliers', createSupplierRoutes(deps.auth, deps.db))
     .route('/products', createProductRoutes(deps.auth, deps.db))
     .route('/plan-items', createPlanRoutes(deps.auth, deps.db))
-    .route('/activities', createActivityRoutes(deps.auth, deps.db));
+    .route('/activities', createActivityRoutes(deps.auth, deps.db))
+    .route('/fee-profiles', createFeeProfileRoutes(deps.auth, deps.db));
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;

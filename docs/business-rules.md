@@ -113,7 +113,7 @@ Regras derivadas do Documento Mestre (`product-requirements.md`) e das decisões
 1. O usuário cadastra **perfis de taxa** por marketplace: nome, percentual, valor fixo, **fonte** (descrição e link opcional) e **data de verificação**.
 2. A plataforma **não fornece valores predefinidos** no MVP.
 3. A interface sempre mostra a origem: "Taxa informada por você — verificada em DD/MM/AAAA".
-4. Perfis com data de verificação antiga exibem aviso para reconferir. **[A DEFINIR: prazo — sugestão 90 dias]**
+4. Perfis com data de verificação antiga exibem aviso para reconferir. **[A DEFINIR: prazo — sugestão 90 dias, aplicada provisoriamente (D-024)]**
 5. Nunca apresentar um valor como "taxa oficial".
 6. A IA usa apenas os perfis cadastrados; sem perfil, pede ao usuário que informe a taxa.
 

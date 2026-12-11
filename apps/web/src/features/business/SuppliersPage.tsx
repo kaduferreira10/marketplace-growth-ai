@@ -4,7 +4,7 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
 import { TextArea } from '../../components/ui/TextArea';
 import { TextField } from '../../components/ui/TextField';
-import { EditableList, firstIssue, FormCard } from './EditableList';
+import { EditableList, firstIssue, FormCard } from '../../components/ui/EditableList';
 import { BACK_TO_BUSINESS } from './sections';
 import { useDeleteSupplier, useSaveSupplier, useSuppliers, type Supplier } from './use-business';
 

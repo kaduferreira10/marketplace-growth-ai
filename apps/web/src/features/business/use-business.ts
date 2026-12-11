@@ -24,7 +24,7 @@ import { DIAGNOSTIC_QUERY_KEY } from '../diagnostic/use-diagnostic';
 import { JOURNEYS_QUERY_KEY } from '../journey/use-journeys';
 
 /** Todas as consultas de "Meu negócio" começam com esta chave. */
-const BUSINESS_KEY = ['business'] as const;
+export const BUSINESS_KEY = ['business'] as const;
 
 const loadError = (what: string) => new Error(`Falha ao carregar ${what}.`);
 
@@ -86,7 +86,10 @@ export const useActivities = () =>
  * Mutação que converte o erro da API e, ao terminar, atualiza "Meu negócio", Início e
  * jornadas (produtos, decisões e tarefas também aparecem no histórico e no progresso).
  */
-function useApiMutation<V>(request: (vars: V) => Promise<Response>, extraKeys: QueryKey[] = []) {
+export function useApiMutation<V>(
+  request: (vars: V) => Promise<Response>,
+  extraKeys: QueryKey[] = [],
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (vars: V) => {
