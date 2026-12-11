@@ -12,6 +12,7 @@ import { BusinessPage } from '../features/business/BusinessPage';
 import { StrategistPage, ToolsPage } from '../features/coming-soon/ComingSoonPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
+import { JourneyDetailPage } from '../features/journey/JourneyDetailPage';
 import { JourneyPage } from '../features/journey/JourneyPage';
 import { PrivacyPage, TermsPage } from '../features/legal/LegalPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
               { path: '/', element: <DashboardPage /> },
               { path: '/estrategista', element: <StrategistPage /> },
               { path: '/jornada', element: <JourneyPage /> },
+              { path: '/jornada/:id', element: <JourneyDetailPage /> },
               { path: '/ferramentas', element: <ToolsPage /> },
               { path: '/meu-negocio', element: <BusinessPage /> },
               { path: '/configuracoes', element: <SettingsPage /> },

@@ -38,7 +38,7 @@ Regras derivadas do Documento Mestre (`product-requirements.md`) e das decisões
 1. Uma jornada **por marketplace**, independente (ex.: Planejamento na Shopee, Mercado Livre não iniciado).
 2. Seis fases, nesta ordem: **Descoberta, Planejamento, Construção, Lançamento, Otimização, Crescimento**.
 3. Cada fase tem, no template: objetivo, explicação, tarefas, recomendações e critérios de conclusão.
-4. **Progresso da fase** = tarefas obrigatórias concluídas ÷ tarefas obrigatórias da fase. **Progresso da jornada** = média ponderada pelo número de tarefas obrigatórias.
+4. **Progresso da fase** = tarefas obrigatórias concluídas ÷ tarefas obrigatórias da fase. **Progresso da jornada** = média ponderada pelo número de tarefas obrigatórias. Tarefa pulada com confirmação conta como resolvida, para que uma fase pronta para concluir mostre 100% (D-022). Percentual arredondado para baixo.
 5. **Conclusão da fase:** todas as tarefas obrigatórias com status `DONE` ou `SKIPPED` (pular exige confirmação do usuário). Ao concluir, a fase seguinte vira a atual.
 6. **Fase inicial:** Descoberta por padrão. O usuário pode marcar tarefas como já realizadas (ex.: já possui produtos e fornecedores), o que permite avançar.
 7. Templates são **versionados**. Uma jornada mantém a versão com que foi criada; migração para versões novas é decisão futura.

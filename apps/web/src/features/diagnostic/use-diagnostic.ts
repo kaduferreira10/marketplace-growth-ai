@@ -1,30 +1,11 @@
 import type { DiagnosticAnswers, DiagnosticDraft } from '@mgai/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { toApiError } from '../../lib/api-error';
 import { ME_QUERY_KEY } from '../auth/use-me';
 import { DASHBOARD_QUERY_KEY } from '../dashboard/use-dashboard';
 
 export const DIAGNOSTIC_QUERY_KEY = ['diagnostic'] as const;
-
-/** Erro com a mensagem (em português) devolvida pela API. */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly code?: string,
-  ) {
-    super(message);
-  }
-}
-
-async function toApiError(res: Response) {
-  const body = (await res.json().catch(() => null)) as {
-    error?: { code?: string; message?: string };
-  } | null;
-  return new ApiError(
-    body?.error?.message ?? 'Não foi possível salvar. Tente novamente.',
-    body?.error?.code,
-  );
-}
 
 export function useDiagnostic() {
   return useQuery({

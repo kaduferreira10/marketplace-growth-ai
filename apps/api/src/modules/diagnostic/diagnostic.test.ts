@@ -174,7 +174,12 @@ describe('diagnóstico e Início — isolamento entre usuários', () => {
     // B vê apenas o próprio estado (vazio).
     expect(await getDiagnostic(b.client)).toEqual({ completed: false, answers: {} });
     const dashB = await read<DashboardBody>(await b.client.request('/api/dashboard'));
-    expect(dashB).toEqual({ business: null, journeys: [], activities: [] });
+    expect(dashB).toEqual({
+      business: null,
+      journeys: [],
+      highlightedJourneyId: null,
+      activities: [],
+    });
 
     // B conclui o próprio diagnóstico: não interfere nos dados de A.
     await complete(b.client, { ...answers, marketplaces: ['SHOPEE'], hoursPerWeek: 3 });

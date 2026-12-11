@@ -1,13 +1,16 @@
-import { JOURNEY_PHASE_LABELS, JOURNEY_PHASES, MARKETPLACE_LABELS } from '@mgai/shared';
-import { Check } from 'lucide-react';
+import { JOURNEY_PHASE_LABELS, MARKETPLACE_LABELS } from '@mgai/shared';
+import { ChevronRight } from 'lucide-react';
+import { Link } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Card } from '../../components/ui/Card';
+import { ProgressBar } from '../../components/ui/ProgressBar';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
-import { useDashboard } from '../dashboard/use-dashboard';
+import { nextActionText } from './next-action';
+import { useJourneys } from './use-journeys';
 
-/** Minha jornada: uma por marketplace (RN-03.1). Tarefas de cada fase chegam na Etapa 5. */
+/** Minha jornada: uma por marketplace (RN-03.1). */
 export function JourneyPage() {
-  const dashboard = useDashboard();
+  const journeys = useJourneys();
 
   return (
     <>
@@ -15,51 +18,38 @@ export function JourneyPage() {
         title="Minha jornada"
         description="Uma jornada para cada marketplace, em seis fases."
       />
-      {dashboard.isPending ? (
+      {journeys.isPending ? (
         <LoadingBlock />
-      ) : dashboard.isError ? (
-        <ErrorBlock onRetry={() => dashboard.refetch()} />
+      ) : journeys.isError ? (
+        <ErrorBlock onRetry={() => journeys.refetch()} />
       ) : (
         <div className="space-y-4">
-          {dashboard.data.journeys.map((journey) => {
-            const currentIndex = JOURNEY_PHASES.indexOf(journey.currentPhase);
-            return (
-              <Card key={journey.id} className="space-y-4">
-                <h2 className="font-semibold">{MARKETPLACE_LABELS[journey.marketplace]}</h2>
-                <ol className="space-y-2">
-                  {JOURNEY_PHASES.map((phase, index) => {
-                    const done = index < currentIndex;
-                    const current = index === currentIndex;
-                    return (
-                      <li
-                        key={phase}
-                        aria-current={current ? 'step' : undefined}
-                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${
-                          current ? 'bg-brand-50 font-semibold text-brand-700' : 'text-text-muted'
-                        }`}
-                      >
-                        <span
-                          className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs ${
-                            done || current
-                              ? 'bg-brand-600 text-white'
-                              : 'border border-border bg-surface'
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {done ? <Check className="size-4" /> : index + 1}
-                        </span>
-                        {JOURNEY_PHASE_LABELS[phase]}
-                        {current && <span className="ml-auto text-xs">Fase atual</span>}
-                      </li>
-                    );
-                  })}
-                </ol>
-                <p className="text-sm text-text-muted">
-                  As tarefas e orientações de cada fase serão liberadas em breve.
+          {journeys.data.map((journey) => (
+            <Link key={journey.id} to={`/jornada/${journey.id}`} className="block">
+              <Card className="space-y-3 transition-colors hover:border-brand-500">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-semibold">{MARKETPLACE_LABELS[journey.marketplace]}</h2>
+                  <ChevronRight className="size-5 text-text-muted" aria-hidden="true" />
+                </div>
+                <div className="flex justify-between text-sm text-text-muted">
+                  <span>
+                    {journey.completed
+                      ? 'Concluída'
+                      : `Fase: ${JOURNEY_PHASE_LABELS[journey.currentPhase]}`}
+                  </span>
+                  <span>{journey.progress.percent}%</span>
+                </div>
+                <ProgressBar
+                  percent={journey.progress.percent}
+                  label={`Progresso ${MARKETPLACE_LABELS[journey.marketplace]}`}
+                />
+                <p className="text-sm">
+                  <span className="text-text-muted">Próximo passo: </span>
+                  {nextActionText(journey.nextAction)}
                 </p>
               </Card>
-            );
-          })}
+            </Link>
+          ))}
         </div>
       )}
     </>

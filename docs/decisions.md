@@ -177,6 +177,18 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Dados de demonstração:** `pnpm db:seed` cria uma única conta `demo@exemplo.test` ("Conta de demonstração", negócio "Loja de demonstração (dados fictícios)"), com senha aleatória exibida uma vez. Só roda com `NODE_ENV=development` e banco local. Não contém taxas, vendas, demanda nem dados de marketplace.
 - **Validação e erros:** schemas do diagnóstico em `packages/shared` (frontend e API), com mensagens em português; corpo validado com o `validator` nativo do Hono (sem dependência nova); erros de regra de negócio com código estável (`AppError`).
 
+## D-022 · Jornada: templates, tarefas, fases e próxima ação
+
+- **Data:** 2026-12-11 · **Status:** Aprovada (Etapa 5 autorizada pelo responsável). **Conteúdo dos templates v1: rascunho, aguardando revisão (RN-03.8).**
+- **Templates em código** (`apps/api/src/modules/journey/templates.ts`), validados com Zod nos testes: objetivo, explicação, tarefas, recomendações e critério de conclusão de cada fase. Mesmo texto para os dois marketplaces, com o nome e o artigo certos ("na Shopee", "no Mercado Livre"). Um teste impede números, percentuais e valores no conteúdo.
+- **Tarefas copiadas para a jornada** quando ela é criada (na conclusão do diagnóstico), com a chave do template. Índice único (jornada + chave do template) impede duplicatas. Jornadas criadas na Etapa 4, só em bancos locais, ficaram sem tarefas: basta criar uma conta nova.
+- **Status das tarefas pelo usuário:** pendente, feita ou pulada. Pular exige confirmação na interface. "Em andamento" (`DOING`) fica sem uso por enquanto.
+- **Fases:** a conclusão é uma ação do usuário ("Concluir fase e avançar"), liberada quando todas as obrigatórias estão feitas ou puladas. Fases concluídas ficam travadas; fases futuras aceitam tarefas marcadas como já feitas (RN-03.6). Ao concluir a sexta fase, a jornada fica concluída. Cliques repetidos não avançam duas fases.
+- **Progresso:** pulada conta como resolvida (ver RN-03.4); cálculo em `packages/shared`.
+- **Próxima melhor ação (RN-04):** primeira obrigatória pendente da fase atual; sem pendentes, concluir a fase. O Início destaca a jornada ativa com menor progresso.
+- **Atividades:** tarefa concluída (uma vez por conclusão) e fase concluída.
+- **Fora desta etapa:** tarefas próprias do usuário e tarefas sugeridas pela IA (RN-03.9) ficam para as Etapas 6 e 9.
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

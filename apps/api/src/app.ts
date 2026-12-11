@@ -10,6 +10,7 @@ import type { Database } from './lib/prisma';
 import { AppError } from './lib/errors';
 import { createDashboardRoutes } from './modules/dashboard/routes';
 import { createDiagnosticRoutes } from './modules/diagnostic/routes';
+import { createJourneyRoutes, createTaskRoutes } from './modules/journey/routes';
 import { createMeRoutes } from './modules/me/routes';
 
 export interface AppDeps {
@@ -40,7 +41,9 @@ export function createApiRoutes(deps: AppDeps) {
     })
     .route('/me', createMeRoutes(deps.auth, deps.db))
     .route('/diagnostic', createDiagnosticRoutes(deps.auth, deps.db))
-    .route('/dashboard', createDashboardRoutes(deps.auth, deps.db));
+    .route('/dashboard', createDashboardRoutes(deps.auth, deps.db))
+    .route('/journeys', createJourneyRoutes(deps.auth, deps.db))
+    .route('/tasks', createTaskRoutes(deps.auth, deps.db));
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;

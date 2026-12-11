@@ -2,16 +2,42 @@ import { JOURNEY_PHASE_LABELS, MARKETPLACE_LABELS } from '@mgai/shared';
 import { MessageCircle } from 'lucide-react';
 import { Link } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { ButtonLink } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
+import { ProgressBar } from '../../components/ui/ProgressBar';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
 import { useCurrentUser } from '../auth/use-me';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
-import { PhaseProgress } from '../journey/PhaseProgress';
-import { useDashboard } from './use-dashboard';
+import { nextActionText } from '../journey/next-action';
+import { useDashboard, type Dashboard } from './use-dashboard';
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
-/** Início (Documento Mestre, módulo 1). Próxima tarefa e progresso chegam na Etapa 5. */
+/** Próxima melhor ação da jornada mais atrasada (RN-04.2). */
+function NextActionCard({ dashboard }: { dashboard: Dashboard }) {
+  const journey = dashboard.journeys.find((j) => j.id === dashboard.highlightedJourneyId);
+  if (!journey) {
+    return (
+      <Card className="space-y-1">
+        <h2 className="font-semibold">Jornadas concluídas</h2>
+        <p className="text-sm text-text-muted">Você concluiu todas as fases. Parabéns!</p>
+      </Card>
+    );
+  }
+  return (
+    <Card className="space-y-3 border-brand-500">
+      <p className="text-sm font-semibold text-brand-600">
+        Próximo passo · {MARKETPLACE_LABELS[journey.marketplace]}
+      </p>
+      <p className="font-semibold">{nextActionText(journey.nextAction)}</p>
+      <ButtonLink to={`/jornada/${journey.id}`} className="w-full">
+        Ver na jornada
+      </ButtonLink>
+    </Card>
+  );
+}
+
+/** Início (Documento Mestre, módulo 1). */
 export function DashboardPage() {
   const me = useCurrentUser();
   const dashboard = useDashboard();
@@ -32,32 +58,35 @@ export function DashboardPage() {
           <ErrorBlock onRetry={() => dashboard.refetch()} />
         ) : (
           <>
+            <NextActionCard dashboard={dashboard.data} />
+
             <section aria-labelledby="journeys-title" className="space-y-3">
               <h2 id="journeys-title" className="font-semibold">
                 Seus marketplaces
               </h2>
               {dashboard.data.journeys.map((journey) => (
-                <Link key={journey.id} to="/jornada" className="block">
+                <Link key={journey.id} to={`/jornada/${journey.id}`} className="block">
                   <Card className="space-y-3 transition-colors hover:border-brand-500">
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="font-semibold">{MARKETPLACE_LABELS[journey.marketplace]}</h3>
                       <span className="text-sm text-text-muted">
-                        Fase: {JOURNEY_PHASE_LABELS[journey.currentPhase]}
+                        {journey.completed
+                          ? 'Concluída'
+                          : `${JOURNEY_PHASE_LABELS[journey.currentPhase]} · ${journey.progress.percent}%`}
                       </span>
                     </div>
-                    <PhaseProgress current={journey.currentPhase} />
+                    <ProgressBar
+                      percent={journey.progress.percent}
+                      label={`Progresso ${MARKETPLACE_LABELS[journey.marketplace]}`}
+                    />
+                    <p className="text-sm">
+                      <span className="text-text-muted">Próximo passo: </span>
+                      {nextActionText(journey.nextAction)}
+                    </p>
                   </Card>
                 </Link>
               ))}
             </section>
-
-            <Card className="space-y-2">
-              <h2 className="font-semibold">Próxima tarefa</h2>
-              <p className="text-sm text-text-muted">
-                As tarefas de cada fase da jornada serão liberadas em breve. Aqui você verá o
-                próximo passo recomendado.
-              </p>
-            </Card>
 
             <Link to="/estrategista" className="block">
               <Card className="flex items-center gap-3 transition-colors hover:border-brand-500">

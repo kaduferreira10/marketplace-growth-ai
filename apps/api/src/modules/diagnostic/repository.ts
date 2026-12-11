@@ -1,7 +1,7 @@
 import type { DiagnosticAnswers, DiagnosticDraft } from '@mgai/shared';
 import type { Database } from '../../lib/prisma';
 import type { UserId } from '../../lib/user-scope';
-import { CURRENT_JOURNEY_TEMPLATES } from '../journey/templates';
+import { CURRENT_JOURNEY_TEMPLATES, getTemplate, templateTasks } from '../journey/templates';
 
 /** Nome inicial do negócio: o diagnóstico não pergunta (RN-02); o usuário altera em "Meu negócio". */
 export const DEFAULT_BUSINESS_NAME = 'Meu negócio';
@@ -42,7 +42,7 @@ export function createDiagnosticRepository(db: Database) {
 
     /**
      * Conclui o diagnóstico numa única transação: perfil, negócio, uma jornada por marketplace
-     * e registro de atividade. Retorna false se já estava concluído (nada é alterado).
+     * (com as tarefas do template) e registro de atividade. Retorna false se já estava concluído (nada é alterado).
      */
     async complete(userId: UserId, answers: DiagnosticAnswers): Promise<boolean> {
       return db.$transaction(async (tx) => {
@@ -60,7 +60,7 @@ export function createDiagnosticRepository(db: Database) {
           create: { userId, name: DEFAULT_BUSINESS_NAME },
           update: {},
         });
-        await tx.journey.createMany({
+        const journeys = await tx.journey.createManyAndReturn({
           data: answers.marketplaces.map((marketplace) => ({
             userId,
             businessId: business.id,
@@ -69,6 +69,16 @@ export function createDiagnosticRepository(db: Database) {
             templateVersion: CURRENT_JOURNEY_TEMPLATES[marketplace].version,
             // Fase inicial: Descoberta (RN-03.6) — padrão do schema.
           })),
+          skipDuplicates: true,
+          select: { id: true, templateKey: true, templateVersion: true },
+        });
+        // Tarefas do template vigente, copiadas para a jornada (RN-03.7).
+        await tx.task.createMany({
+          data: journeys.flatMap((journey) =>
+            templateTasks(getTemplate(journey.templateKey, journey.templateVersion)).map(
+              (task) => ({ ...task, userId, journeyId: journey.id }),
+            ),
+          ),
           skipDuplicates: true,
         });
         await tx.activityLog.create({

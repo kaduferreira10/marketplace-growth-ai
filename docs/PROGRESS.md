@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-**Etapa 4 — Estrutura do app e diagnóstico: concluída (aguardando revisão).** Próxima: Etapa 5 — Jornada e dashboard.
+**Etapa 5 — Jornada e dashboard: concluída (aguardando revisão; conteúdo das jornadas aguardando revisão do responsável).** Próxima: Etapa 6 — Meu negócio e planejador.
 
 ## Etapas concluídas
 
@@ -14,7 +14,57 @@
 | 1 — Fundação                | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória          |
 | 2 — Banco de dados          | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real  |
 | 3 — Autenticação            | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso |
-| 4 — Estrutura e diagnóstico | 2026-12-11 | _a registrar_        | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo |
+| 4 — Estrutura e diagnóstico | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo |
+| 5 — Jornada e dashboard     | 2026-12-11 | _a registrar_        | Templates v1, tarefas, progresso, fases, próxima ação, Início        |
+
+## Etapa 5 — Jornada e dashboard
+
+### Realizado
+
+- **Templates v1** da Shopee e do Mercado Livre (D-022): seis fases com objetivo, explicação, 33 tarefas (24 obrigatórias), recomendações e critério de conclusão. **Rascunho aguardando sua revisão.**
+- As tarefas são criadas junto com cada jornada, ao concluir o diagnóstico.
+- **Minha jornada:** lista com progresso, fase atual e próximo passo; tela de cada jornada com as seis fases, tarefas (feita, pulada com confirmação, desfazer), progresso da fase e da jornada, critério de conclusão, recomendações e o botão "Concluir fase e avançar".
+- Fases concluídas ficam travadas; tarefas de fases futuras podem ser marcadas como já feitas.
+- **Próxima melhor ação** (RN-04) em cada jornada e, no Início, em destaque para a jornada mais atrasada.
+- **Atividades:** tarefa concluída e fase concluída aparecem nas últimas atividades.
+- **API:** `GET /api/journeys`, `GET /api/journeys/:id`, `POST /api/journeys/:id/complete-phase`, `PATCH /api/tasks/:id`; `/api/dashboard` com progresso, próxima ação e jornada em destaque.
+- Cálculo de progresso e regras de conclusão de fase em `packages/shared`.
+- **Migration** `20261211020000_task_template_unique` (índice único; não altera dados).
+- Documentação: D-022, RN-03.4 (pulada conta como resolvida).
+
+### Testes realizados
+
+| Verificação                                                                                                                                                | Resultado                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `pnpm test` — 91 testes (shared 20, api 71)                                                                                                                | ✅ passou                                            |
+| Templates válidos, chaves únicas, obrigatória em toda fase; sem números, percentuais ou valores no conteúdo                                                | ✅                                                   |
+| Artigos corretos ("na Shopee", "no Mercado Livre") em todo o conteúdo                                                                                      | ✅                                                   |
+| Progresso por fase e da jornada (ponderado), pulada conta como resolvida                                                                                   | ✅                                                   |
+| Próxima ação = primeira obrigatória pendente da fase atual; sem pendentes, concluir a fase                                                                 | ✅                                                   |
+| Concluir fase sem as obrigatórias → 409; com elas → próxima fase; a outra jornada não muda                                                                 | ✅                                                   |
+| Cliques simultâneos em concluir não pulam duas fases                                                                                                       | ✅                                                   |
+| Fase concluída travada (409); fase futura pode ser adiantada; seis fases → jornada concluída                                                               | ✅                                                   |
+| Atividade de tarefa registrada uma vez, mesmo remarcando; atividade de fase                                                                                | ✅                                                   |
+| **Acesso cruzado:** B não lê jornada, não altera tarefa nem avança fase de A (404)                                                                         | ✅                                                   |
+| Jornada em destaque: menor progresso entre as ativas                                                                                                       | ✅                                                   |
+| Navegador (iPhone 13): Início → jornada → marcar, cancelar e confirmar "pular" → concluir fase → travas → Início destaca o Mercado Livre (13 verificações) | ✅                                                   |
+| Página sem rolagem lateral no celular (Início, Minha jornada, tela da jornada)                                                                             | ✅                                                   |
+| Erros no console                                                                                                                                           | ✅ só o 404 esperado do teste de jornada inexistente |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                           | ✅                                                   |
+| CI desta etapa                                                                                                                                             | ⏳ executa após o push                               |
+
+### Problemas pendentes
+
+1. **Revisão do conteúdo das jornadas v1** pelo responsável (RN-03.8). Ajustes antes de usuários reais não exigem versão nova.
+2. Tarefas próprias do usuário e sugeridas pela IA (RN-03.9): Etapas 6 e 9.
+3. Jornadas criadas na Etapa 4 em bancos locais não têm tarefas (crie uma conta nova).
+4. `docs/product-requirements.md` ainda não está no repositório; itens **[A DEFINIR]** em `business-rules.md`.
+5. Homologação: cabeçalho de IP real no Railway (D-020), Resend, Neon. Textos definitivos de Termos e Privacidade (Etapa 11).
+6. Pacote do frontend: avaliar divisão por rotas quando o app crescer.
+
+## Próxima tarefa recomendada
+
+**Etapa 6 — Meu negócio e planejador:** perfil comercial (incluindo nome do negócio e edição das respostas do diagnóstico), produtos, custos, fornecedores, metas, investimento, decisões, tarefas avulsas e histórico.
 
 ## Etapa 4 — Estrutura do app e diagnóstico
 
@@ -62,10 +112,6 @@
 6. Textos definitivos de Termos e Privacidade (Etapa 11).
 7. Pacote do frontend com 517 kB (161 kB compactado): avaliar divisão por rotas quando o app crescer.
 8. Testes de componentes do frontend: cobertos por enquanto pelo teste no navegador; avaliar quando houver mais lógica nas telas.
-
-## Próxima tarefa recomendada
-
-**Etapa 5 — Jornada e dashboard:** templates v1 (Shopee e Mercado Livre), telas da jornada, progresso, conclusão de fase, próxima melhor ação, dashboard completo e registro de atividades. O conteúdo dos templates precisa da sua revisão antes de ser publicado.
 
 ## Etapa 3 — Autenticação
 

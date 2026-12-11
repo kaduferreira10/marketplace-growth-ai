@@ -65,7 +65,7 @@ export function AppShell() {
           </NavLink>
         </header>
 
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-28 md:px-8 md:pt-10 md:pb-10">
+        <main className="mx-auto w-full max-w-3xl min-w-0 flex-1 px-4 pt-6 pb-28 md:px-8 md:pt-10 md:pb-10">
           <Outlet />
         </main>
 
