@@ -101,11 +101,12 @@ Antes de concluir qualquer etapa: `pnpm format:check && pnpm lint && pnpm typech
 
 ### Banco de dados
 
-| Comando           | O que faz                                                                 |
-| ----------------- | ------------------------------------------------------------------------- |
-| `pnpm db:migrate` | Cria/aplica migrations no banco de desenvolvimento (`prisma migrate dev`) |
-| `pnpm db:deploy`  | Aplica migrations pendentes sem criar novas (homologação/produção)        |
-| `pnpm db:studio`  | Abre o Prisma Studio                                                      |
+| Comando           | O que faz                                                                   |
+| ----------------- | --------------------------------------------------------------------------- |
+| `pnpm db:migrate` | Cria/aplica migrations no banco de desenvolvimento (`prisma migrate dev`)   |
+| `pnpm db:deploy`  | Aplica migrations pendentes sem criar novas (homologação/produção)          |
+| `pnpm db:studio`  | Abre o Prisma Studio                                                        |
+| `pnpm db:seed`    | Cria a conta de demonstração (dados fictícios), só em desenvolvimento local |
 
 - O cliente Prisma é gerado automaticamente no `pnpm install` (`apps/api/src/generated`, não versionado).
 - Os testes exigem `TEST_DATABASE_URL` (banco exclusivo, nome com "test"); os dados desse banco são apagados a cada teste.

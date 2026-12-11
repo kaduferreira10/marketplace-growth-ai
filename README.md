@@ -33,6 +33,8 @@ pnpm db:migrate        # aplica as migrations no banco de desenvolvimento
 pnpm dev               # http://localhost:5173
 ```
 
+Opcional: `pnpm db:seed` cria uma conta de demonstração com dados fictícios (só em desenvolvimento, banco local); a senha aparece no terminal.
+
 Em desenvolvimento, nenhum e-mail é enviado: os e-mails de confirmação e de redefinição de senha aparecem no terminal da API, com o link.
 
 Build e execução de produção local:

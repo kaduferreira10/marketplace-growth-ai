@@ -163,6 +163,20 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Frontend:** React Router 8.5.4 (aprovado em D-017). Dados da sessão vêm de `GET /api/me` (TanStack Query), fonte única para a interface.
 - **Pendente para a homologação (Etapa 12):** confirmar qual cabeçalho o Railway usa para o IP real do cliente e configurar `advanced.ipAddress` do Better Auth. Sem um IP confiável, o limite de tentativas passa a ser compartilhado por todos os usuários (risco de bloqueio geral). O limite em memória vale para uma instância; com mais instâncias, mover para o banco.
 
+## D-021 · Estrutura do app e diagnóstico inicial
+
+- **Data:** 2026-12-11 · **Status:** Aprovada (Etapa 4 executada com autorização do responsável, sem plano prévio)
+- **Navegação:** as seis seções do Documento Mestre. No celular, menu inferior com cinco (Início, Estrategista, Jornada, Ferramentas, Negócio) e Configurações no topo, porque seis itens não cabem com conforto numa barra inferior. Em telas maiores, menu lateral com as seis. Ícones: lucide-react 1.89.0 (D-017).
+- **Diagnóstico:** somente as nove perguntas do Documento Mestre, em oito passos, salvos no servidor a cada passo para poder retomar (RN-02.1). Por isso as respostas de `EntrepreneurProfile` ficam opcionais enquanto é rascunho; `completedAt` marca a conclusão, quando todas são validadas. Novo campo `marketplaces`, para guardar a escolha antes de criar as jornadas.
+- **Respostas:** valores em reais convertidos para centavos; objetivo de faturamento **por mês**; tempo em horas por semana (1 a 112); até 5 nichos e até 8 dificuldades, em texto. As dificuldades têm sugestões genéricas (escolher o que vender, fornecedores, preço, anúncios, primeiras vendas, tempo, custos e lucro) e aceitam texto próprio. Nichos não têm sugestões, para não insinuar tendências.
+- **Conclusão (uma vez só, numa transação):** cria perfil, negócio, uma jornada por marketplace na fase Descoberta e o registro de atividade. Concluir de novo ou alterar o rascunho depois responde 409; a edição das respostas fica para "Meu negócio" (Etapa 6).
+- **Negócio:** o diagnóstico não pergunta o nome ("não solicitar informações desnecessárias"); o negócio nasce como "Meu negócio" e poderá ser renomeado na Etapa 6.
+- **Jornadas sem tarefas por enquanto:** a jornada registra o template vigente (versão 1), mas as tarefas chegam com o conteúdo dos templates na Etapa 5, após revisão do responsável (RN-03.8). Como ainda não há usuários reais, não é preciso migrar jornadas antigas.
+- **Análise inicial da IA (RN-02.3):** fica para a Etapa 9, como previsto no roadmap. O diagnóstico já é válido sem ela (RN-02.4).
+- **Seções futuras:** Estrategista e Ferramentas mostram apenas o que virá, sem simular funcionalidade.
+- **Dados de demonstração:** `pnpm db:seed` cria uma única conta `demo@exemplo.test` ("Conta de demonstração", negócio "Loja de demonstração (dados fictícios)"), com senha aleatória exibida uma vez. Só roda com `NODE_ENV=development` e banco local. Não contém taxas, vendas, demanda nem dados de marketplace.
+- **Validação e erros:** schemas do diagnóstico em `packages/shared` (frontend e API), com mensagens em português; corpo validado com o `validator` nativo do Hono (sem dependência nova); erros de regra de negócio com código estável (`AppError`).
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

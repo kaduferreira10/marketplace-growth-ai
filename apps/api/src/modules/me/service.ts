@@ -6,7 +6,10 @@ export function createMeService(repo: ReturnType<typeof createMeRepository>) {
   return {
     /** Dados básicos do usuário autenticado e o plano vigente (Pro expirado conta como Gratuito). */
     async getMe(user: SessionUser) {
-      const subscription = await repo.findPlan(user.id);
+      const [subscription, diagnosticCompleted] = await Promise.all([
+        repo.findPlan(user.id),
+        repo.isDiagnosticCompleted(user.id),
+      ]);
       const isActivePro =
         subscription?.plan === 'PRO' &&
         subscription.status === 'ACTIVE' &&
@@ -18,6 +21,8 @@ export function createMeService(repo: ReturnType<typeof createMeRepository>) {
         email: user.email,
         emailVerified: user.emailVerified,
         plan,
+        /** Sem diagnóstico concluído, a interface leva ao diagnóstico (RN-02.1). */
+        diagnosticCompleted,
       };
     },
   };

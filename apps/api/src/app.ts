@@ -7,6 +7,9 @@ import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import type { Auth } from './lib/auth';
 import type { Database } from './lib/prisma';
+import { AppError } from './lib/errors';
+import { createDashboardRoutes } from './modules/dashboard/routes';
+import { createDiagnosticRoutes } from './modules/diagnostic/routes';
 import { createMeRoutes } from './modules/me/routes';
 
 export interface AppDeps {
@@ -35,7 +38,9 @@ export function createApiRoutes(deps: AppDeps) {
       };
       return c.json(body, databaseOk ? 200 : 503);
     })
-    .route('/me', createMeRoutes(deps.auth, deps.db));
+    .route('/me', createMeRoutes(deps.auth, deps.db))
+    .route('/diagnostic', createDiagnosticRoutes(deps.auth, deps.db))
+    .route('/dashboard', createDashboardRoutes(deps.auth, deps.db));
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;
@@ -87,6 +92,9 @@ export function createApp(deps: AppDeps, options: AppOptions = {}) {
   );
 
   app.onError((err, c) => {
+    if (err instanceof AppError) {
+      return c.json({ error: { code: err.code, message: err.message } }, err.status);
+    }
     if (err instanceof HTTPException) {
       return c.json({ error: { code: 'HTTP_ERROR', message: err.message } }, err.status);
     }

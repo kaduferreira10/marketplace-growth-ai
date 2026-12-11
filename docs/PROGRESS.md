@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-**Etapa 3 — Autenticação: concluída (aguardando revisão).** Próxima: Etapa 4 — Estrutura do app e diagnóstico.
+**Etapa 4 — Estrutura do app e diagnóstico: concluída (aguardando revisão).** Próxima: Etapa 5 — Jornada e dashboard.
 
 ## Etapas concluídas
 
@@ -13,7 +13,59 @@
 | 0 — Documentação e decisões | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                        |
 | 1 — Fundação                | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória          |
 | 2 — Banco de dados          | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real  |
-| 3 — Autenticação            | 2026-12-10 | _a registrar_        | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso |
+| 3 — Autenticação            | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso |
+| 4 — Estrutura e diagnóstico | 2026-12-11 | _a registrar_        | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo |
+
+## Etapa 4 — Estrutura do app e diagnóstico
+
+### Realizado
+
+- **Navegação** (D-021): seis seções; no celular, menu inferior com cinco e Configurações no topo; no computador, menu lateral com as seis e o botão Sair.
+- **Diagnóstico inicial** (`/diagnostico`): as nove perguntas do Documento Mestre em oito passos, com barra de progresso, mensagens em português e respostas salvas a cada passo. Ao voltar, retoma no primeiro passo pendente. Obrigatório no primeiro acesso.
+- **Conclusão** numa única transação: perfil empreendedor, negócio ("Meu negócio"), uma jornada por marketplace na fase Descoberta e o registro "Diagnóstico inicial concluído". Só pode ser feita uma vez (409 depois disso).
+- **API:** `GET/PUT /api/diagnostic`, `POST /api/diagnostic/complete`, `GET /api/dashboard`; `/api/me` informa se o diagnóstico foi concluído.
+- **Início:** saudação, marketplaces com a fase atual, espaço da próxima tarefa (Etapa 5), atalho do estrategista e últimas atividades.
+- **Minha jornada:** as seis fases de cada marketplace, com a fase atual destacada.
+- **Meu negócio:** respostas do diagnóstico (edição na Etapa 6). **Configurações:** dados da conta, plano, documentos e Sair. **Estrategista** e **Ferramentas:** apenas o que virá.
+- **Compartilhado:** schemas do diagnóstico, fases da jornada e valores em reais (conversão para centavos e formatação) em `packages/shared`.
+- **Migration** `20261211003114_diagnostic_draft`: respostas do perfil opcionais enquanto rascunho e novo campo `marketplaces`. Não apaga dados.
+- **Dados de demonstração:** `pnpm db:seed` (somente desenvolvimento, banco local).
+- Dependência nova: `lucide-react` 1.89.0 (aprovada na D-017).
+- Documentação: D-021, `architecture.md`, `CLAUDE.md`, `README.md`.
+
+### Testes realizados
+
+| Verificação                                                                                                                       | Resultado                                       |
+| --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `pnpm test` — 69 testes (shared 13, api 56)                                                                                       | ✅ passou                                       |
+| Rascunho: salva respostas parciais, retoma, recusa valores inválidos e campos desconhecidos; tudo exige sessão (401)              | ✅                                              |
+| Conclusão cria perfil, negócio, jornadas na Descoberta (uma por marketplace) e a atividade; respostas incompletas: nada           | ✅                                              |
+| Concluir de novo ou alterar o rascunho depois → 409, sem alterar dados; três conclusões simultâneas → um só conjunto              | ✅                                              |
+| **Acesso cruzado:** B não vê nem altera diagnóstico, negócio, jornadas ou atividades de A                                         | ✅                                              |
+| **Teste do teste:** sem o filtro de usuário nas atividades, o teste de acesso cruzado falhou; código restaurado                   | ✅                                              |
+| Listas compartilhadas (fases, marketplaces, experiência) iguais aos enums do banco                                                | ✅                                              |
+| Valores em reais: "1.500", "1.500,50", "R$ 2.000,00"; formatos ambíguos recusados                                                 | ✅                                              |
+| Dados de demonstração: criados uma vez, segunda execução não altera nada, recusados fora de desenvolvimento/banco local           | ✅                                              |
+| Navegador (Playwright, iPhone 13): cadastro → diagnóstico interrompido e retomado → Início → seis seções → Sair (13 verificações) | ✅                                              |
+| Navegador no computador: menu lateral                                                                                             | ✅                                              |
+| Erros no console                                                                                                                  | ✅ nenhum (além dos 401 esperados de visitante) |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                  | ✅                                              |
+| CI desta etapa                                                                                                                    | ⏳ executa após o push                          |
+
+### Problemas pendentes
+
+1. `docs/product-requirements.md` ainda não está no repositório.
+2. Itens **[A DEFINIR]** em `business-rules.md`.
+3. **Conteúdo dos templates da jornada** (fases, tarefas, critérios): preciso da sua revisão na Etapa 5 (RN-03.8).
+4. Análise inicial da IA após o diagnóstico: Etapa 9. Modelos de IA: Etapa 8.
+5. Homologação: cabeçalho de IP real no Railway (D-020), Resend, Neon.
+6. Textos definitivos de Termos e Privacidade (Etapa 11).
+7. Pacote do frontend com 517 kB (161 kB compactado): avaliar divisão por rotas quando o app crescer.
+8. Testes de componentes do frontend: cobertos por enquanto pelo teste no navegador; avaliar quando houver mais lógica nas telas.
+
+## Próxima tarefa recomendada
+
+**Etapa 5 — Jornada e dashboard:** templates v1 (Shopee e Mercado Livre), telas da jornada, progresso, conclusão de fase, próxima melhor ação, dashboard completo e registro de atividades. O conteúdo dos templates precisa da sua revisão antes de ser publicado.
 
 ## Etapa 3 — Autenticação
 
@@ -49,7 +101,7 @@
 | Servidor de produção: rotas do app entregam a página, `/api/me` sem sessão → 401, login de outra origem → 403                   | ✅ verificado com curl                             |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                | ✅                                                 |
 | Envio real pelo Resend                                                                                                          | ⏳ requer chave (homologação)                      |
-| CI desta etapa                                                                                                                  | ⏳ executa após o push                             |
+| CI desta etapa (`ccf253f`; 1º envio: falso positivo do gitleaks, corrigido)                                                     | ✅ passou                                          |
 
 ### Problemas pendentes
 
@@ -61,10 +113,6 @@
 6. Textos definitivos de Termos e Privacidade (Etapa 11, revisão do responsável).
 7. Testes de componentes do frontend: avaliar na Etapa 4.
 8. Neon ainda não configurado (homologação, Etapa 12).
-
-## Próxima tarefa recomendada
-
-**Etapa 4 — Estrutura do app e diagnóstico:** layout mobile-first e navegação, diagnóstico inicial, criação de perfil, negócio e jornadas por marketplace (`docs/roadmap.md`). O plano será apresentado para aprovação antes de começar.
 
 ## Etapa 2 — Banco de dados
 

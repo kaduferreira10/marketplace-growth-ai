@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router';
+import { AppShell } from '../components/layout/AppShell';
 import { Alert } from '../components/ui/Alert';
 import { FullPageSpinner } from '../components/ui/Spinner';
 import { EmailVerifiedPage } from '../features/auth/EmailVerifiedPage';
@@ -6,9 +7,14 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { SignInPage } from '../features/auth/SignInPage';
 import { SignUpPage } from '../features/auth/SignUpPage';
-import { useMe } from '../features/auth/use-me';
-import { HomePage } from '../features/home/HomePage';
+import { useCurrentUser, useMe } from '../features/auth/use-me';
+import { BusinessPage } from '../features/business/BusinessPage';
+import { StrategistPage, ToolsPage } from '../features/coming-soon/ComingSoonPage';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
+import { JourneyPage } from '../features/journey/JourneyPage';
 import { PrivacyPage, TermsPage } from '../features/legal/LegalPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 
 function LoadError() {
   return (
@@ -20,13 +26,20 @@ function LoadError() {
   );
 }
 
-/** Área logada: sem sessão, leva para "Entrar". */
-function ProtectedHome() {
+/** Exige sessão. */
+function RequireAuth() {
   const me = useMe();
   if (me.isPending) return <FullPageSpinner />;
   if (me.isError) return <LoadError />;
   if (!me.data) return <Navigate to="/entrar" replace />;
-  return <HomePage me={me.data} />;
+  return <Outlet />;
+}
+
+/** Área logada: sem diagnóstico concluído, leva ao diagnóstico (RN-02.1). */
+function RequireDiagnostic() {
+  const me = useCurrentUser();
+  if (!me.diagnosticCompleted) return <Navigate to="/diagnostico" replace />;
+  return <Outlet />;
 }
 
 /** Telas de entrada: quem já está logado vai direto para a área logada. */
@@ -38,7 +51,28 @@ function GuestOnly() {
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: <ProtectedHome /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: '/diagnostico', element: <DiagnosticPage /> },
+      {
+        element: <RequireDiagnostic />,
+        children: [
+          {
+            element: <AppShell />,
+            children: [
+              { path: '/', element: <DashboardPage /> },
+              { path: '/estrategista', element: <StrategistPage /> },
+              { path: '/jornada', element: <JourneyPage /> },
+              { path: '/ferramentas', element: <ToolsPage /> },
+              { path: '/meu-negocio', element: <BusinessPage /> },
+              { path: '/configuracoes', element: <SettingsPage /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
   {
     element: <GuestOnly />,
     children: [

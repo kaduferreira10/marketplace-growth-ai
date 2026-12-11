@@ -26,3 +26,10 @@ export function useRefreshMe() {
     [queryClient],
   );
 }
+
+/** Usuário logado, para telas dentro da área protegida (a rota já garantiu a sessão). */
+export function useCurrentUser(): Me {
+  const { data } = useMe();
+  if (!data) throw new Error('Sessão não encontrada.');
+  return data;
+}

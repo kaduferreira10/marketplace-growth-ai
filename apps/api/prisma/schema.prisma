@@ -202,19 +202,22 @@ model Verification {
 
 /// Respostas do diagnóstico inicial (RN-02).
 model EntrepreneurProfile {
-  id                    String          @id @default(cuid())
-  userId                String          @unique
-  salesExperience       SalesExperience
-  capitalAvailableCents Int
-  hoursPerWeek          Int
-  revenueGoalCents      Int
-  nichesOfInterest      String[]
-  hasProducts           Boolean
-  hasSuppliers          Boolean
-  mainDifficulties      String[]
+  id                    String           @id @default(cuid())
+  userId                String           @unique
+  // Respostas do diagnóstico (RN-02). Ficam vazias enquanto o diagnóstico é um rascunho;
+  // completedAt marca a conclusão, quando todas são obrigatórias (D-021).
+  salesExperience       SalesExperience?
+  marketplaces          Marketplace[]    @default([])
+  capitalAvailableCents Int?
+  hoursPerWeek          Int?
+  revenueGoalCents      Int?
+  nichesOfInterest      String[]         @default([])
+  hasProducts           Boolean?
+  hasSuppliers          Boolean?
+  mainDifficulties      String[]         @default([])
   completedAt           DateTime?
-  createdAt             DateTime        @default(now())
-  updatedAt             DateTime        @updatedAt
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

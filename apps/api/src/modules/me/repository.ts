@@ -9,5 +9,13 @@ export function createMeRepository(db: Database) {
         select: { plan: true, status: true, endsAt: true },
       });
     },
+
+    async isDiagnosticCompleted(userId: UserId) {
+      const profile = await db.entrepreneurProfile.findUnique({
+        where: { userId },
+        select: { completedAt: true },
+      });
+      return Boolean(profile?.completedAt);
+    },
   };
 }

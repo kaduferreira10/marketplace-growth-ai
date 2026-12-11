@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Hono } from 'hono';
 import { TEST_ORIGIN } from './app';
 
@@ -53,4 +54,18 @@ export function extractLink(text: string) {
   const match = text.match(/https?:\/\/\S+/);
   if (!match) throw new Error('Link não encontrado no e-mail');
   return match[0];
+}
+
+let userCounter = 0;
+
+/** Cria uma conta nova (senha aleatória) e devolve um cliente já logado nela. */
+export async function signedInClient(app: Pick<Hono, 'request'>, label: string) {
+  userCounter += 1;
+  const client = createClient(app);
+  const email = `${label}-${userCounter}@exemplo.test`;
+  const res = await client.request('/api/auth/sign-up/email', {
+    body: { name: `Teste ${label}`, email, password: randomUUID(), acceptTerms: true },
+  });
+  if (res.status !== 200) throw new Error(`Falha ao criar a conta de teste (${res.status})`);
+  return { client, email };
 }

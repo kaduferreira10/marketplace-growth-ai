@@ -6,7 +6,10 @@ import { createMeService } from './service';
 type Sub = Awaited<ReturnType<ReturnType<typeof createMeRepository>['findPlan']>>;
 
 function serviceWith(subscription: Sub) {
-  return createMeService({ findPlan: async () => subscription });
+  return createMeService({
+    findPlan: async () => subscription,
+    isDiagnosticCompleted: async () => false,
+  });
 }
 
 const user = { id: asUserId('u1'), name: 'Maria', email: 'm@exemplo.test', emailVerified: true };

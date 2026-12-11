@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "db:migrate": "pnpm --filter @mgai/api db:migrate",
     "db:deploy": "pnpm --filter @mgai/api db:deploy",
-    "db:studio": "pnpm --filter @mgai/api db:studio"
+    "db:studio": "pnpm --filter @mgai/api db:studio",
+    "db:seed": "pnpm --filter @mgai/api db:seed"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
