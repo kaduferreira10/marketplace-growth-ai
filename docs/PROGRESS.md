@@ -1,10 +1,10 @@
 # Progresso do desenvolvimento
 
-Última atualização: 2026-12-10
+Última atualização: 2026-12-11
 
 ## Estado atual
 
-**Etapa 8 — Núcleo de IA (modo simulado): concluída (aguardando revisão).** Próxima: Etapa 9 — Memória e ferramentas.
+**Etapa 9 — Memória e ferramentas (modo simulado): concluída (aguardando revisão).** Próxima: Etapa 10 — Gerador de anúncios.
 
 ## Etapas concluídas
 
@@ -16,9 +16,47 @@
 | 3 — Autenticação                | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso                |
 | 4 — Estrutura e diagnóstico     | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo                |
 | 5 — Jornada e dashboard         | 2026-12-11 | `48ce9f7`            | Templates v1, tarefas, progresso, fases, próxima ação, Início                       |
-| 6 — Meu negócio e planejador    | 2026-12-11 | _a registrar_        | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico   |
+| 6 — Meu negócio e planejador    | 2026-12-11 | `6b4edd4`            | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico   |
 | 7 — Calculadora de precificação | 2026-12-11 | `3d2028c`            | Fórmulas RN-07, perfis de taxa com fonte e data, simulações, preço salvo no produto |
-| 8 — Núcleo de IA (simulado)     | 2026-12-11 | _a registrar_        | Chat com streaming, contexto, uso e limites; fornecedor simulado sem custo          |
+| 8 — Núcleo de IA (simulado)     | 2026-12-11 | `2d786b0`            | Chat com streaming, contexto, uso e limites; fornecedor simulado sem custo          |
+| 9 — Memória e ferramentas       | 2026-12-11 | _a registrar_        | Memória do negócio, ferramentas com propostas confirmadas, resumos, análise inicial |
+
+## Etapa 9 — Memória e ferramentas (modo simulado)
+
+### Realizado
+
+- **Memória do negócio** (RN-06, D-026): fatos que o estrategista sempre considera (até 30). Tela em Meu negócio → Memória do negócio (adicionar, editar, excluir). API `GET /api/business/memory`, `POST /facts`, `PATCH/DELETE /facts/:id`.
+- **Ferramentas do estrategista:** calcular preço (mesma fórmula da calculadora, só com taxas do cadastro do usuário ou informadas por ele), propor tarefa e propor alterações no negócio (dados do negócio, produto, fornecedor, meta, investimento, decisão, fato). Laço de ferramentas no servidor com no máximo 3 rodadas.
+- **Propostas confirmadas pelo usuário:** cartões no chat com Confirmar/Descartar; nada é gravado sem confirmação; ao confirmar, valem as mesmas regras dos cadastros manuais; tarefas com origem IA; atividade no histórico. API `POST /api/strategist/messages/:messageId/proposals/:proposalId/accept|reject`.
+- **Resumo de conversas longas** (RN-06.3) com o modelo rápido; o resumo vai no prompt seguinte.
+- **Análise inicial** (RN-02.3) no Início, gerada uma única vez, com nova tentativa em caso de falha (até 5 por mês, provisório). API `GET/POST /api/strategist/initial-analysis`.
+- **Modo simulado:** comandos `/tarefa`, `/meta`, `/fato` e `/preco` para experimentar as ferramentas sem IA (dica no chat vazio).
+- Sem migration e sem dependências novas. Documentação: D-026.
+
+### Testes realizados
+
+| Verificação                                                                                                                                                                                                               | Resultado              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `pnpm test` — 145 testes (shared 35, api 110)                                                                                                                                                                             | ✅ passou              |
+| Memória: CRUD, validação, limite de 30 (409), sem diagnóstico (404/409); fatos entram no contexto                                                                                                                         | ✅                     |
+| Propostas: nada gravado antes de confirmar; confirmar cria (tarefa com origem IA); 2ª confirmação/descartar → 409; descartar não grava; falha ao aplicar volta a pendente; histórico                                      | ✅                     |
+| Laço de ferramentas: duas rodadas no fornecedor, um registro de uso; `calculate_pricing` com perfil próprio (R$ 33,34) e perfil de outro usuário recusado; entrada inválida; preço inviável                               | ✅                     |
+| Resumo: dispara acima de 30 mensagens, usa o modelo rápido, resume só as antigas, vai no prompt seguinte, não repete                                                                                                      | ✅                     |
+| Análise inicial: gerada uma vez; exige diagnóstico; saída inválida → 502 sem gravar; 6ª tentativa no mês → 429                                                                                                            | ✅                     |
+| **Acesso cruzado:** B não altera/exclui fatos de A, não confirma/descarta propostas de A, não vê a análise de A (404)                                                                                                     | ✅                     |
+| **Mutação:** sem o filtro de usuário no perfil de taxa da ferramenta ou na trava da proposta, os testes falham                                                                                                            | ✅                     |
+| Navegador (iPhone 13): análise no Início, dica de comandos, cartão de proposta, confirmar, descartar, preço no chat, tarefa no planejador, memória (adicionar/excluir), histórico; computador conferido (16 verificações) | ✅                     |
+| Sem rolagem lateral no celular; erros no console                                                                                                                                                                          | ✅ nenhum              |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                                          | ✅                     |
+| CI desta etapa                                                                                                                                                                                                            | ⏳ executa após o push |
+
+### Problemas pendentes
+
+1. **Uso pago da IA:** adaptador real, testes de custo, modelos e limites definitivos (incluindo as 5 tentativas da análise inicial).
+2. Extras de jornada do Pro: dependem da IA paga.
+3. Prazo do aviso de taxa antiga (90 dias) e limites 20/300: provisórios.
+4. Revisão do conteúdo das jornadas v1; `docs/product-requirements.md` ausente; itens **[A DEFINIR]**.
+5. Homologação: IP real no Railway (D-020), Resend, Neon.
 
 ## Etapa 8 — Núcleo de IA (modo simulado)
 
@@ -35,21 +73,21 @@
 
 ### Testes realizados
 
-| Verificação                                                                                                                                                           | Resultado              |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `pnpm test` — 133 testes (shared 35, api 98)                                                                                                                          | ✅ passou              |
-| Streaming em pedaços; mensagens gravadas; título; uso registrado (fornecedor, modelo do papel, tokens); histórico enviado na mensagem seguinte                        | ✅                     |
-| Limite: a 4ª consulta (limite de teste 3) → 429 **sem chamar a IA** e sem gravar a pergunta; Pro ativo libera; Pro vencido volta ao Gratuito                          | ✅                     |
-| Falha do fornecedor: aviso ao usuário, uso registrado como falha, não conta consulta, pergunta mantida                                                                | ✅                     |
-| Mês civil em São Paulo (virada às 03:00 UTC)                                                                                                                          | ✅                     |
-| **Contexto:** contém os dados de A (produto, custo, decisão, fase e próxima tarefa, "nenhuma taxa") e nada de B                                                       | ✅                     |
-| **Acesso cruzado:** B não lê, exclui nem escreve na conversa de A (404); uso separado por usuário                                                                     | ✅                     |
-| **Mutação:** sem a verificação de limite ou sem o filtro de usuário no contexto, os testes falham                                                                     | ✅                     |
-| Variáveis de IA: só `simulated` aceito; limites numéricos validados                                                                                                   | ✅                     |
-| Navegador (iPhone 13): aviso de simulado, uso do mês, nova conversa, streaming, Markdown, campo acima do menu, Enter, excluir; computador conferido (11 verificações) | ✅                     |
-| Sem rolagem lateral no celular; erros no console                                                                                                                      | ✅ nenhum              |
-| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                      | ✅                     |
-| CI desta etapa                                                                                                                                                        | ⏳ executa após o push |
+| Verificação                                                                                                                                                           | Resultado                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `pnpm test` — 133 testes (shared 35, api 98)                                                                                                                          | ✅ passou                   |
+| Streaming em pedaços; mensagens gravadas; título; uso registrado (fornecedor, modelo do papel, tokens); histórico enviado na mensagem seguinte                        | ✅                          |
+| Limite: a 4ª consulta (limite de teste 3) → 429 **sem chamar a IA** e sem gravar a pergunta; Pro ativo libera; Pro vencido volta ao Gratuito                          | ✅                          |
+| Falha do fornecedor: aviso ao usuário, uso registrado como falha, não conta consulta, pergunta mantida                                                                | ✅                          |
+| Mês civil em São Paulo (virada às 03:00 UTC)                                                                                                                          | ✅                          |
+| **Contexto:** contém os dados de A (produto, custo, decisão, fase e próxima tarefa, "nenhuma taxa") e nada de B                                                       | ✅                          |
+| **Acesso cruzado:** B não lê, exclui nem escreve na conversa de A (404); uso separado por usuário                                                                     | ✅                          |
+| **Mutação:** sem a verificação de limite ou sem o filtro de usuário no contexto, os testes falham                                                                     | ✅                          |
+| Variáveis de IA: só `simulated` aceito; limites numéricos validados                                                                                                   | ✅                          |
+| Navegador (iPhone 13): aviso de simulado, uso do mês, nova conversa, streaming, Markdown, campo acima do menu, Enter, excluir; computador conferido (11 verificações) | ✅                          |
+| Sem rolagem lateral no celular; erros no console                                                                                                                      | ✅ nenhum                   |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                      | ✅                          |
+| CI desta etapa                                                                                                                                                        | ✅ passou (run 48812936427) |
 
 ### Problemas pendentes
 
@@ -186,7 +224,7 @@
 
 ## Próxima tarefa recomendada
 
-**Etapa 9 — Memória e ferramentas:** resumos de conversa, fatos consolidados (ver e editar em Meu negócio), ferramentas com propostas que o usuário confirma, análise inicial do diagnóstico (`docs/roadmap.md`). Pode ser feita no modo simulado; a qualidade real depende da IA paga.
+**Etapa 10 — Gerador de anúncios:** títulos e descrições para Shopee e Mercado Livre a partir dos produtos do usuário (`docs/roadmap.md`), sem inventar regras dos marketplaces. Pode ser feita no modo simulado; a qualidade real depende da IA paga.
 
 ## Etapa 4 — Estrutura do app e diagnóstico
 

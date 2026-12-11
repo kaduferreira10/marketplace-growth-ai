@@ -10,6 +10,7 @@ import {
 import { formatDateOnly } from '../lib/dates';
 import type { Database } from '../lib/prisma';
 import type { UserId } from '../lib/user-scope';
+import { parseMemory } from '../modules/memory/service';
 
 /** Orçamento do bloco de contexto, em caracteres (≈ 3 mil tokens). */
 export const CONTEXT_BUDGET_CHARS = 12_000;
@@ -28,7 +29,7 @@ export async function buildStrategistContext(db: Database, userId: UserId): Prom
       db.entrepreneurProfile.findUnique({ where: { userId } }),
       db.business.findUnique({
         where: { userId },
-        select: { name: true, niche: true, description: true },
+        select: { name: true, niche: true, description: true, memory: true },
       }),
       db.journey.findMany({
         where: { userId },
@@ -117,6 +118,17 @@ export async function buildStrategistContext(db: Database, userId: UserId): Prom
       ]
         .filter(Boolean)
         .join('\n'),
+    );
+  }
+
+  // Fatos consolidados (RN-06): só os que o usuário escreveu ou confirmou.
+  const facts = business ? parseMemory(business.memory).facts : [];
+  if (facts.length > 0) {
+    sections.push(
+      [
+        'Memória do negócio (fatos confirmados pelo usuário):',
+        ...facts.map((f) => `- ${f.text}`),
+      ].join('\n'),
     );
   }
 

@@ -1,15 +1,16 @@
 import { MAX_STRATEGIST_MESSAGE, strategistMessageSchema } from '@mgai/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { SendHorizontal } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Markdown from 'react-markdown';
 import { useParams } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Alert } from '../../components/ui/Alert';
 import { Card } from '../../components/ui/Card';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
+import { ProposalCard } from './ProposalCard';
 import { UsageNote } from './UsageNote';
-import { sendMessage, STRATEGIST_KEY, useConversation } from './use-strategist';
+import { sendMessage, STRATEGIST_KEY, useConversation, useStrategistUsage } from './use-strategist';
 
 const BACK = { to: '/estrategista', label: 'Conversas' };
 
@@ -43,6 +44,7 @@ function Bubble({ role, children }: { role: 'USER' | 'ASSISTANT'; children: Reac
 export function ConversationPage() {
   const { id = '' } = useParams();
   const conversation = useConversation(id);
+  const usage = useStrategistUsage();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState<{ question: string; answer: string } | null>(null);
@@ -121,13 +123,32 @@ export function ConversationPage() {
             Pergunte o que quiser sobre o seu negócio: por onde começar, como escolher produtos,
             como calcular o preço. O estrategista não promete resultados nem inventa taxas ou dados
             de mercado.
+            {usage.data?.simulated && (
+              <span className="mt-2 block">
+                No modo simulado, experimente as sugestões com:{' '}
+                <code>/tarefa Comprar etiquetas</code>, <code>/meta Primeira venda</code>,{' '}
+                <code>/fato Prefiro produtos leves</code> ou <code>/preco 20 30</code> (custo em
+                reais e margem em %).
+              </span>
+            )}
           </Card>
         )}
         <ol className="space-y-3" aria-live="polite">
           {saved.map((m) => (
-            <Bubble key={m.id} role={m.role}>
-              {m.role === 'USER' ? m.content : <AssistantText text={m.content} />}
-            </Bubble>
+            <Fragment key={m.id}>
+              <Bubble role={m.role}>
+                {m.role === 'USER' ? m.content : <AssistantText text={m.content} />}
+              </Bubble>
+              {m.proposals.length > 0 && (
+                <li>
+                  <ul className="space-y-2 sm:max-w-[85%]">
+                    {m.proposals.map((p) => (
+                      <ProposalCard key={p.id} messageId={m.id} proposal={p} />
+                    ))}
+                  </ul>
+                </li>
+              )}
+            </Fragment>
           ))}
           {pending && (
             <>

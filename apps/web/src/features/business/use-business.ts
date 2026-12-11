@@ -146,3 +146,19 @@ export const useUpdatePlannerTask = () =>
   );
 export const useDeleteTask = () =>
   useApiMutation((id: string) => api.tasks[':id'].$delete({ param: { id } }));
+
+const fetchMemory = async () => {
+  const res = await api.business.memory.$get();
+  if (!res.ok) throw loadError('a memória do negócio');
+  return res.json();
+};
+export const useMemory = () =>
+  useQuery({ queryKey: [...BUSINESS_KEY, 'memory'], queryFn: fetchMemory });
+export const useSaveFact = () =>
+  useApiMutation(({ id, text }: { id?: string; text: string }) =>
+    id
+      ? api.business.memory.facts[':id'].$patch({ param: { id }, json: { text } })
+      : api.business.memory.facts.$post({ json: { text } }),
+  );
+export const useDeleteFact = () =>
+  useApiMutation((id: string) => api.business.memory.facts[':id'].$delete({ param: { id } }));

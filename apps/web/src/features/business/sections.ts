@@ -1,4 +1,5 @@
 import {
+  Brain,
   ClipboardList,
   Factory,
   History,
@@ -43,6 +44,12 @@ export const BUSINESS_SECTIONS: BusinessSection[] = [
     title: 'Tarefas',
     description: 'Suas tarefas e as da jornada.',
     icon: ClipboardList,
+  },
+  {
+    path: 'memoria',
+    title: 'Memória do negócio',
+    description: 'Fatos que o estrategista sempre considera.',
+    icon: Brain,
   },
   { path: 'historico', title: 'Histórico', description: 'Tudo o que você já fez.', icon: History },
 ];

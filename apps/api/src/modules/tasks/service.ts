@@ -25,8 +25,9 @@ export function createTaskService(db: Database) {
       return [...standalone, ...journey].map(toDto);
     },
     get,
-    async create(userId: UserId, { dueDate, ...data }: TaskInput) {
-      const { id } = await repo.create(userId, { ...data, dueDate: dateField(dueDate) });
+    /** `source: 'AI'` = tarefa proposta pelo estrategista e confirmada pelo usuário (RN-03.9). */
+    async create(userId: UserId, { dueDate, ...data }: TaskInput, source: 'USER' | 'AI' = 'USER') {
+      const { id } = await repo.create(userId, { ...data, dueDate: dateField(dueDate) }, source);
       return get(userId, id);
     },
     remove: async (userId: UserId, id: string) =>

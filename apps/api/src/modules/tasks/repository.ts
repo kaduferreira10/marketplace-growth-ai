@@ -45,8 +45,9 @@ export function createTaskRepository(db: Database) {
     async create(
       userId: UserId,
       data: { title: string; description?: string | null; dueDate?: Date | null },
+      source: 'USER' | 'AI' = 'USER',
     ) {
-      return db.task.create({ data: { ...data, userId, source: 'USER' }, select: { id: true } });
+      return db.task.create({ data: { ...data, userId, source }, select: { id: true } });
     },
     /** Só tarefas avulsas podem ser excluídas; as da jornada podem ser puladas. */
     async removeStandalone(userId: UserId, id: string) {

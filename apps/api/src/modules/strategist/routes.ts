@@ -6,14 +6,39 @@ import type { Auth } from '../../lib/auth';
 import type { Database } from '../../lib/prisma';
 import { jsonBody } from '../../lib/validation';
 import { requireAuth, type AuthEnv } from '../../middleware/session';
+import { createProposalService } from './proposals';
 import { createStrategistService } from './service';
 
 export function createStrategistRoutes(auth: Auth, db: Database, ai: AiDeps) {
   const service = createStrategistService(db, ai);
+  const proposals = createProposalService(db);
   return (
     new Hono<AuthEnv>()
       .use(requireAuth(auth))
       .get('/usage', async (c) => c.json(await service.quota(c.get('user').id)))
+      .get('/initial-analysis', async (c) =>
+        c.json(await service.getInitialAnalysis(c.get('user').id)),
+      )
+      .post('/initial-analysis', async (c) =>
+        c.json(await service.generateInitialAnalysis(c.get('user').id)),
+      )
+      /** Confirma uma sugestão do estrategista: só então o dado é gravado (RN-05). */
+      .post('/messages/:messageId/proposals/:proposalId/accept', async (c) => {
+        await proposals.accept(
+          c.get('user').id,
+          c.req.param('messageId'),
+          c.req.param('proposalId'),
+        );
+        return c.json({ ok: true });
+      })
+      .post('/messages/:messageId/proposals/:proposalId/reject', async (c) => {
+        await proposals.reject(
+          c.get('user').id,
+          c.req.param('messageId'),
+          c.req.param('proposalId'),
+        );
+        return c.json({ ok: true });
+      })
       .get('/conversations', async (c) => c.json(await service.list(c.get('user').id)))
       .post('/conversations', async (c) => c.json(await service.create(c.get('user').id), 201))
       .get('/conversations/:id', async (c) =>

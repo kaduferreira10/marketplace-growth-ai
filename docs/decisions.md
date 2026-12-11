@@ -221,6 +221,17 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Pendentes até haver uso pago:** testes de custo, escolha dos modelos por papel e limites definitivos.
 - **Dependência nova no frontend:** `react-markdown` 10.1.0 (já aprovada na D-017), sem HTML bruto.
 
+## D-026 · Memória, ferramentas, propostas e análise inicial (modo simulado)
+
+- **Data:** 2026-12-11 · **Status:** Aprovada (Etapa 9, ainda sem custo: fornecedor simulado da D-025).
+- **Memória do negócio (RN-06):** até 30 fatos (300 caracteres cada) em `Business.memory`, editados só pelo usuário — direto em Meu negócio → Memória do negócio ou ao confirmar uma sugestão. Cada alteração trava a linha do negócio (`FOR UPDATE`). Os fatos entram no contexto do estrategista.
+- **Ferramentas** (`apps/api/src/ai/tools/`): `calculate_pricing` (mesma fórmula da calculadora; taxas só do perfil do próprio usuário ou informadas na conversa), `propose_task` e `propose_business_update` (dados do negócio, produto, fornecedor, meta/investimento/decisão, fato). Entradas validadas com Zod; laço executado no servidor com no máximo 3 rodadas; uma consulta e um registro de uso por mensagem.
+- **Propostas:** guardadas na mensagem do estrategista (`Message.metadata`) como pendentes; nada é gravado até o usuário confirmar. Ao confirmar, os dados passam pelos mesmos serviços (e regras) dos cadastros feitos à mão; tarefas ficam com origem IA; se aplicar falhar, a proposta volta a pendente. Confirmar/descartar duas vezes → 409. Gera atividade no histórico.
+- **Resumo de conversas (RN-06.3):** quando há mais de 30 mensagens não resumidas, as mais antigas (todas menos as 20 recentes) são resumidas com o modelo `FAST` e o resumo vai no prompt seguinte. Falha no resumo não interrompe a conversa (uso registrado como falha). Não conta como consulta.
+- **Análise inicial (RN-02.3):** gerada uma única vez depois do diagnóstico (no Início), guardada numa conversa `ONBOARDING` que não aparece na lista do chat. Saída estruturada validada com Zod; se falhar, 502 com mensagem amigável e dá para tentar de novo (RN-02.4). **Provisório:** até 5 tentativas por mês, para limitar custo quando a IA for paga. Não conta como consulta.
+- **Comandos do modo simulado** (só para experimentar sem IA, não existem com a IA real): `/tarefa ...`, `/meta ...`, `/fato ...`, `/preco custo margem`.
+- **Fora desta etapa:** extras de jornada do Pro e qualquer chamada real à IA (dependem do uso pago).
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

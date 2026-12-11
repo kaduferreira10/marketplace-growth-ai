@@ -1,5 +1,5 @@
 import type { StrategistStreamEvent } from '@mgai/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { toApiError } from '../../lib/api-error';
 import { useApiMutation } from '../business/use-business';
@@ -87,3 +87,46 @@ export async function sendMessage(
     }
   }
 }
+
+/** Confirma ou descarta uma sugestão; ao confirmar, os dados do negócio mudam. */
+export const useResolveProposal = () =>
+  useApiMutation(
+    ({
+      messageId,
+      proposalId,
+      action,
+    }: {
+      messageId: string;
+      proposalId: string;
+      action: 'accept' | 'reject';
+    }) =>
+      api.strategist.messages[':messageId'].proposals[':proposalId'][action].$post({
+        param: { messageId, proposalId },
+      }),
+    [STRATEGIST_KEY],
+  );
+
+const INITIAL_ANALYSIS_KEY = [...STRATEGIST_KEY, 'initial-analysis'] as const;
+
+export const useInitialAnalysis = () =>
+  useQuery({
+    queryKey: INITIAL_ANALYSIS_KEY,
+    queryFn: async () => {
+      const res = await api.strategist['initial-analysis'].$get();
+      if (!res.ok) throw new Error('Falha ao carregar a análise inicial.');
+      return (await res.json()).analysis;
+    },
+  });
+
+/** Gera a análise inicial (uma única vez; a API devolve a existente se já houver). */
+export const useGenerateInitialAnalysis = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await api.strategist['initial-analysis'].$post();
+      if (!res.ok) throw await toApiError(res);
+      return (await res.json()).analysis;
+    },
+    onSuccess: (analysis) => queryClient.setQueryData(INITIAL_ANALYSIS_KEY, analysis),
+  });
+};

@@ -18,6 +18,9 @@ export function monthWindow(now: Date) {
   };
 }
 
+/** Tentativas de gerar a análise inicial por mês (provisório, D-026). */
+export const ONBOARDING_ATTEMPTS_PER_MONTH = 5;
+
 /** Plano vigente: Pro ativo e dentro da validade; senão, Gratuito. */
 async function currentPlan(db: Database, userId: UserId, now: Date) {
   const sub = await db.subscription.findUnique({
@@ -58,6 +61,21 @@ export function createAiUsageService(db: Database, limits: AiLimits, clock = () 
         );
       }
       return quota;
+    },
+
+    /** Análise inicial: até `ONBOARDING_ATTEMPTS_PER_MONTH` tentativas no mês (com falhas). */
+    async assertOnboardingAllowed(userId: UserId) {
+      const { start, end } = monthWindow(clock());
+      const attempts = await db.aiUsage.count({
+        where: { userId, feature: 'ONBOARDING', createdAt: { gte: start, lt: end } },
+      });
+      if (attempts >= ONBOARDING_ATTEMPTS_PER_MONTH) {
+        throw new AppError(
+          429,
+          'AI_LIMIT_REACHED',
+          'Muitas tentativas de gerar a análise neste mês. Tente novamente no próximo mês.',
+        );
+      }
     },
 
     async record(

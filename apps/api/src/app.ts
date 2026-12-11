@@ -14,6 +14,7 @@ import { createBusinessRoutes } from './modules/business/routes';
 import { createDashboardRoutes } from './modules/dashboard/routes';
 import { createDiagnosticRoutes } from './modules/diagnostic/routes';
 import { createFeeProfileRoutes } from './modules/fee-profiles/routes';
+import { createMemoryRoutes } from './modules/memory/routes';
 import { createJourneyRoutes } from './modules/journey/routes';
 import { createMeRoutes } from './modules/me/routes';
 import { createStrategistRoutes } from './modules/strategist/routes';
@@ -55,6 +56,7 @@ export function createApiRoutes(deps: AppDeps) {
     .route('/dashboard', createDashboardRoutes(deps.auth, deps.db))
     .route('/journeys', createJourneyRoutes(deps.auth, deps.db))
     .route('/tasks', createTaskRoutes(deps.auth, deps.db))
+    .route('/business/memory', createMemoryRoutes(deps.auth, deps.db))
     .route('/business', createBusinessRoutes(deps.auth, deps.db))
     .route('/suppliers', createSupplierRoutes(deps.auth, deps.db))
     .route('/products', createProductRoutes(deps.auth, deps.db))

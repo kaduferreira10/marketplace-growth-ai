@@ -8,6 +8,7 @@ import { ProgressBar } from '../../components/ui/ProgressBar';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
 import { useCurrentUser } from '../auth/use-me';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
+import { InitialAnalysisCard } from './InitialAnalysisCard';
 import { nextActionText } from '../journey/next-action';
 import { useDashboard, type Dashboard } from './use-dashboard';
 
@@ -59,6 +60,7 @@ export function DashboardPage() {
         ) : (
           <>
             <NextActionCard dashboard={dashboard.data} />
+            <InitialAnalysisCard />
 
             <section aria-labelledby="journeys-title" className="space-y-3">
               <h2 id="journeys-title" className="font-semibold">
@@ -94,7 +96,7 @@ export function DashboardPage() {
                 <div>
                   <h2 className="font-semibold">Estrategista</h2>
                   <p className="text-sm text-text-muted">
-                    Em breve: tire dúvidas e planeje os próximos passos.
+                    Tire dúvidas e planeje os próximos passos.
                   </p>
                 </div>
               </Card>

@@ -10,6 +10,7 @@ import { SignUpPage } from '../features/auth/SignUpPage';
 import { useCurrentUser, useMe } from '../features/auth/use-me';
 import { BusinessPage } from '../features/business/BusinessPage';
 import { HistoryPage } from '../features/business/HistoryPage';
+import { MemoryPage } from '../features/business/MemoryPage';
 import { PlanPage } from '../features/business/PlanPage';
 import { ProductsPage } from '../features/business/ProductsPage';
 import { ProfilePage } from '../features/business/ProfilePage';
@@ -86,6 +87,7 @@ export const router = createBrowserRouter([
               { path: '/meu-negocio/fornecedores', element: <SuppliersPage /> },
               { path: '/meu-negocio/planejamento', element: <PlanPage /> },
               { path: '/meu-negocio/tarefas', element: <TasksPage /> },
+              { path: '/meu-negocio/memoria', element: <MemoryPage /> },
               { path: '/meu-negocio/historico', element: <HistoryPage /> },
               { path: '/configuracoes', element: <SettingsPage /> },
             ],
