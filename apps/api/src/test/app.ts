@@ -29,7 +29,7 @@ export function createTestApp(
       ai: {
         provider: new SimulatedLlmProvider(0),
         models: { strategist: 'modelo-teste', fast: 'modelo-teste-rapido' },
-        limits: { strategist: { FREE: 3, PRO: 5 } },
+        limits: { strategist: { FREE: 3, PRO: 5 }, listing: { FREE: 2, PRO: 4 } },
         ...options.ai,
       },
       appOrigin: TEST_ORIGIN,

@@ -18,6 +18,8 @@ describe('loadEnv', () => {
       AI_MODEL_FAST: 'simulado',
       AI_LIMIT_STRATEGIST_FREE: 20,
       AI_LIMIT_STRATEGIST_PRO: 300,
+      AI_LIMIT_LISTING_FREE: 10,
+      AI_LIMIT_LISTING_PRO: 100,
     });
   });
 

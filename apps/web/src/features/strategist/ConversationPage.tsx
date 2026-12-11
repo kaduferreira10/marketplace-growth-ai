@@ -9,7 +9,7 @@ import { Alert } from '../../components/ui/Alert';
 import { Card } from '../../components/ui/Card';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
 import { ProposalCard } from './ProposalCard';
-import { UsageNote } from './UsageNote';
+import { UsageNote } from '../../components/ui/UsageNote';
 import { sendMessage, STRATEGIST_KEY, useConversation, useStrategistUsage } from './use-strategist';
 
 const BACK = { to: '/estrategista', label: 'Conversas' };
@@ -117,7 +117,7 @@ export function ConversationPage() {
     <>
       <PageHeader title={title} back={BACK} />
       <div className="space-y-4 pb-36 md:pb-28">
-        <UsageNote />
+        <UsageNote usage={usage.data} unit="consultas" />
         {saved.length === 0 && !pending && (
           <Card className="text-sm text-text-muted">
             Pergunte o que quiser sobre o seu negócio: por onde começar, como escolher produtos,

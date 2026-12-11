@@ -41,6 +41,7 @@ const app = createApp(
       models: { strategist: env.AI_MODEL_STRATEGIST, fast: env.AI_MODEL_FAST },
       limits: {
         strategist: { FREE: env.AI_LIMIT_STRATEGIST_FREE, PRO: env.AI_LIMIT_STRATEGIST_PRO },
+        listing: { FREE: env.AI_LIMIT_LISTING_FREE, PRO: env.AI_LIMIT_LISTING_PRO },
       },
     },
     appOrigin: new URL(env.BETTER_AUTH_URL).origin,

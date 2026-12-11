@@ -16,6 +16,8 @@ import { ProductsPage } from '../features/business/ProductsPage';
 import { ProfilePage } from '../features/business/ProfilePage';
 import { SuppliersPage } from '../features/business/SuppliersPage';
 import { TasksPage } from '../features/business/TasksPage';
+import { ListingPage } from '../features/listings/ListingPage';
+import { ListingsPage } from '../features/listings/ListingsPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
 import { JourneyDetailPage } from '../features/journey/JourneyDetailPage';
@@ -81,6 +83,8 @@ export const router = createBrowserRouter([
               { path: '/ferramentas', element: <ToolsPage /> },
               { path: '/ferramentas/precificacao', element: <PricingPage /> },
               { path: '/ferramentas/taxas', element: <FeeProfilesPage /> },
+              { path: '/ferramentas/anuncios', element: <ListingsPage /> },
+              { path: '/ferramentas/anuncios/:id', element: <ListingPage /> },
               { path: '/meu-negocio', element: <BusinessPage /> },
               { path: '/meu-negocio/perfil', element: <ProfilePage /> },
               { path: '/meu-negocio/produtos', element: <ProductsPage /> },

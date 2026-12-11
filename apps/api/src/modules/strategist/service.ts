@@ -152,7 +152,7 @@ export function createStrategistService(db: Database, ai: AiDeps) {
     remove: async (userId: UserId, id: string) => requireAffected(await repo.remove(userId, id)),
 
     async quota(userId: UserId) {
-      return { ...(await usage.strategistQuota(userId)), simulated: ai.provider.simulated };
+      return { ...(await usage.quota(userId, 'strategist')), simulated: ai.provider.simulated };
     },
 
     /**
@@ -161,7 +161,7 @@ export function createStrategistService(db: Database, ai: AiDeps) {
      */
     async prepareReply(userId: UserId, conversationId: string, content: string) {
       requireFound(await repo.find(userId, conversationId));
-      await usage.assertStrategistAllowed(userId);
+      await usage.assertAllowed(userId, 'strategist');
       await repo.addMessage(userId, conversationId, 'USER', content);
       const [context, history, state] = await Promise.all([
         buildStrategistContext(db, userId),

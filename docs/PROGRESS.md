@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-**Etapa 9 — Memória e ferramentas (modo simulado): concluída (aguardando revisão).** Próxima: Etapa 10 — Gerador de anúncios.
+**Etapa 10 — Gerador de anúncios (modo simulado): concluída (aguardando revisão).** Próxima: Etapa 11 — Planos, LGPD e endurecimento.
 
 ## Etapas concluídas
 
@@ -19,7 +19,44 @@
 | 6 — Meu negócio e planejador    | 2026-12-11 | `6b4edd4`            | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico   |
 | 7 — Calculadora de precificação | 2026-12-11 | `3d2028c`            | Fórmulas RN-07, perfis de taxa com fonte e data, simulações, preço salvo no produto |
 | 8 — Núcleo de IA (simulado)     | 2026-12-11 | `2d786b0`            | Chat com streaming, contexto, uso e limites; fornecedor simulado sem custo          |
-| 9 — Memória e ferramentas       | 2026-12-11 | _a registrar_        | Memória do negócio, ferramentas com propostas confirmadas, resumos, análise inicial |
+| 9 — Memória e ferramentas       | 2026-12-11 | `6568672`            | Memória do negócio, ferramentas com propostas confirmadas, resumos, análise inicial |
+| 10 — Gerador de anúncios        | 2026-12-11 | _a registrar_        | Anúncios por marketplace, validados, editáveis e versionados, com limite por plano  |
+
+## Etapa 10 — Gerador de anúncios (modo simulado)
+
+### Realizado
+
+- **Gerador de anúncios** (RN-09, D-027): a partir de um produto cadastrado, do marketplace e de detalhes opcionais, gera opções de título, descrição, características, benefícios, argumentos de venda, palavras-chave e diferenciação. Saída validada com Zod.
+- **Sem especificações inventadas:** o que faltar vem como `[preencher: ...]`, destacado na tela com a contagem de trechos pendentes; orientação para conferir regras e limites no portal do marketplace.
+- **Versões, edição e cópia:** cada geração é uma nova versão por produto e marketplace; página do anúncio com copiar por seção, escolher outro título, editar e excluir; atalho "Gerar anúncio" em Produtos.
+- **Limite por plano:** cada geração com sucesso conta uma (provisório: 10 Gratuito, 100 Pro, configurável); falhas não contam; separado das consultas ao estrategista. Uso registrado (`LISTING`) e atividade "Anúncio gerado" no histórico.
+- **API:** `GET /api/listings/usage`, `GET /api/listings?productId=`, `POST /api/listings/generate`, `GET/PUT/DELETE /api/listings/:id`.
+- Refatorações: limites de IA genéricos por recurso (`quota`/`assertAllowed`), aviso de uso reutilizável (`components/ui/UsageNote`), validação de query (`queryParams`).
+- Sem migration e sem dependências novas. `.env.example` com os limites de anúncio. Documentação: D-027.
+
+### Testes realizados
+
+| Verificação                                                                                                                                                                                                                                           | Resultado              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `pnpm test` — 154 testes (shared 37, api 117)                                                                                                                                                                                                         | ✅ passou              |
+| Geração: conteúdo validado, título = 1ª opção, versão 1 → 2 no mesmo marketplace, 1 no outro; dados enviados (produto, descrição, detalhes, marketplace) marcados como dados; uso e histórico                                                         | ✅                     |
+| Limite: 3ª geração (limite de teste 2) → 429 **sem chamar a IA**; Pro libera; limite separado do estrategista                                                                                                                                         | ✅                     |
+| Saída fora do formato: 502, nada gravado, não conta no limite, uso registrado como falha                                                                                                                                                              | ✅                     |
+| Validação: marketplace inválido, detalhes longos, produto inexistente (404, sem chamar a IA); edição com título vazio ou item vazio → 400                                                                                                             | ✅                     |
+| Edição, filtro por produto, produto excluído mantém o anúncio sem vínculo, exclusão                                                                                                                                                                   | ✅                     |
+| **Acesso cruzado:** B não gera para o produto de A nem lê, edita ou exclui o anúncio de A (404); contexto de B sem dados de A                                                                                                                         | ✅                     |
+| **Mutação:** sem o filtro de usuário no produto do contexto ou na edição, os testes falham                                                                                                                                                            | ✅                     |
+| Navegador (iPhone 13): sem produto orienta cadastrar; atalho do produto; uso do mês; gerar; trechos destacados; copiar; escolher título; editar; lista; excluir; histórico; computador conferido (21 verificações). E2E das Etapas 8 e 9 reexecutados | ✅                     |
+| Sem rolagem lateral no celular; erros no console                                                                                                                                                                                                      | ✅ nenhum              |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                                                                      | ✅                     |
+| CI desta etapa                                                                                                                                                                                                                                        | ⏳ executa após o push |
+
+### Problemas pendentes
+
+1. **Uso pago da IA:** adaptador real, testes de custo, modelos e limites definitivos (estrategista 20/300, anúncios 10/100, análise inicial 5 tentativas).
+2. Prazo do aviso de taxa antiga (90 dias): provisório.
+3. Revisão do conteúdo das jornadas v1; `docs/product-requirements.md` ausente; itens **[A DEFINIR]**.
+4. Homologação: IP real no Railway (D-020), Resend, Neon.
 
 ## Etapa 9 — Memória e ferramentas (modo simulado)
 
@@ -35,20 +72,20 @@
 
 ### Testes realizados
 
-| Verificação                                                                                                                                                                                                               | Resultado              |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `pnpm test` — 145 testes (shared 35, api 110)                                                                                                                                                                             | ✅ passou              |
-| Memória: CRUD, validação, limite de 30 (409), sem diagnóstico (404/409); fatos entram no contexto                                                                                                                         | ✅                     |
-| Propostas: nada gravado antes de confirmar; confirmar cria (tarefa com origem IA); 2ª confirmação/descartar → 409; descartar não grava; falha ao aplicar volta a pendente; histórico                                      | ✅                     |
-| Laço de ferramentas: duas rodadas no fornecedor, um registro de uso; `calculate_pricing` com perfil próprio (R$ 33,34) e perfil de outro usuário recusado; entrada inválida; preço inviável                               | ✅                     |
-| Resumo: dispara acima de 30 mensagens, usa o modelo rápido, resume só as antigas, vai no prompt seguinte, não repete                                                                                                      | ✅                     |
-| Análise inicial: gerada uma vez; exige diagnóstico; saída inválida → 502 sem gravar; 6ª tentativa no mês → 429                                                                                                            | ✅                     |
-| **Acesso cruzado:** B não altera/exclui fatos de A, não confirma/descarta propostas de A, não vê a análise de A (404)                                                                                                     | ✅                     |
-| **Mutação:** sem o filtro de usuário no perfil de taxa da ferramenta ou na trava da proposta, os testes falham                                                                                                            | ✅                     |
-| Navegador (iPhone 13): análise no Início, dica de comandos, cartão de proposta, confirmar, descartar, preço no chat, tarefa no planejador, memória (adicionar/excluir), histórico; computador conferido (16 verificações) | ✅                     |
-| Sem rolagem lateral no celular; erros no console                                                                                                                                                                          | ✅ nenhum              |
-| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                                          | ✅                     |
-| CI desta etapa                                                                                                                                                                                                            | ⏳ executa após o push |
+| Verificação                                                                                                                                                                                                               | Resultado                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `pnpm test` — 145 testes (shared 35, api 110)                                                                                                                                                                             | ✅ passou                   |
+| Memória: CRUD, validação, limite de 30 (409), sem diagnóstico (404/409); fatos entram no contexto                                                                                                                         | ✅                          |
+| Propostas: nada gravado antes de confirmar; confirmar cria (tarefa com origem IA); 2ª confirmação/descartar → 409; descartar não grava; falha ao aplicar volta a pendente; histórico                                      | ✅                          |
+| Laço de ferramentas: duas rodadas no fornecedor, um registro de uso; `calculate_pricing` com perfil próprio (R$ 33,34) e perfil de outro usuário recusado; entrada inválida; preço inviável                               | ✅                          |
+| Resumo: dispara acima de 30 mensagens, usa o modelo rápido, resume só as antigas, vai no prompt seguinte, não repete                                                                                                      | ✅                          |
+| Análise inicial: gerada uma vez; exige diagnóstico; saída inválida → 502 sem gravar; 6ª tentativa no mês → 429                                                                                                            | ✅                          |
+| **Acesso cruzado:** B não altera/exclui fatos de A, não confirma/descarta propostas de A, não vê a análise de A (404)                                                                                                     | ✅                          |
+| **Mutação:** sem o filtro de usuário no perfil de taxa da ferramenta ou na trava da proposta, os testes falham                                                                                                            | ✅                          |
+| Navegador (iPhone 13): análise no Início, dica de comandos, cartão de proposta, confirmar, descartar, preço no chat, tarefa no planejador, memória (adicionar/excluir), histórico; computador conferido (16 verificações) | ✅                          |
+| Sem rolagem lateral no celular; erros no console                                                                                                                                                                          | ✅ nenhum                   |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                                          | ✅                          |
+| CI desta etapa                                                                                                                                                                                                            | ✅ passou (run 48830108676) |
 
 ### Problemas pendentes
 
@@ -224,7 +261,7 @@
 
 ## Próxima tarefa recomendada
 
-**Etapa 10 — Gerador de anúncios:** títulos e descrições para Shopee e Mercado Livre a partir dos produtos do usuário (`docs/roadmap.md`), sem inventar regras dos marketplaces. Pode ser feita no modo simulado; a qualidade real depende da IA paga.
+**Etapa 11 — Planos, LGPD e endurecimento:** limites finais (dependem dos testes de custo com IA paga), script de ativação manual do Pro, exportação e exclusão de conta, Termos e Privacidade, rate limit, headers de segurança, revisão de segurança e monitoramento de erros (`docs/roadmap.md`).
 
 ## Etapa 4 — Estrutura do app e diagnóstico
 

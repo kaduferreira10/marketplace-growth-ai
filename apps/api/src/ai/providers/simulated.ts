@@ -71,7 +71,8 @@ function reply(request: LlmRequest): { text: string; toolCalls: LlmToolCall[] } 
 }
 
 /** Saídas estruturadas conhecidas do modo simulado (conteúdo claramente marcado como simulado). */
-function simulatedOutput(name: string): string {
+function simulatedOutput(request: LlmRequest): string {
+  const name = request.output?.name;
   if (name === 'initial_analysis') {
     return JSON.stringify({
       profileSummary:
@@ -82,6 +83,28 @@ function simulatedOutput(name: string): string {
   }
   if (name === 'conversation_summary') {
     return JSON.stringify({ summary: 'Resumo simulado das mensagens anteriores.' });
+  }
+  if (name === 'listing') {
+    // Só o nome que o usuário cadastrou; o resto fica marcado para preencher (RN-09.4).
+    const last = request.messages.at(-1);
+    const product =
+      (last?.role === 'user' && /^Produto: (.+)$/m.exec(last.content)?.[1]?.trim()) || 'Produto';
+    return JSON.stringify({
+      titleOptions: [
+        `${product} [preencher: característica principal]`,
+        `${product} — título simulado 2`,
+        `${product} — título simulado 3`,
+      ],
+      description:
+        `Texto simulado: quando a IA estiver ativada, aqui aparecerá a descrição de "${product}" ` +
+        'escrita a partir do que você cadastrou.\n\nMaterial: [preencher: material]\n' +
+        'Medidas: [preencher: medidas]\nO que vem na embalagem: [preencher: itens inclusos]',
+      features: ['Simulado: características aparecerão aqui.'],
+      benefits: ['Simulado: benefícios para quem compra aparecerão aqui.'],
+      sellingPoints: ['Simulado: argumentos de venda aparecerão aqui.'],
+      keywords: [product.toLowerCase()],
+      differentiation: 'Simulado: sugestões de diferenciação aparecerão aqui.',
+    });
   }
   throw new Error(`Saída simulada desconhecida: ${name}`);
 }
@@ -107,7 +130,7 @@ export class SimulatedLlmProvider implements LlmProvider {
   constructor(private readonly delayMs = 25) {}
 
   async generate(request: LlmRequest) {
-    const text = request.output ? simulatedOutput(request.output.name) : reply(request).text;
+    const text = request.output ? simulatedOutput(request) : reply(request).text;
     return { text, usage: usageOf(request, text) };
   }
 

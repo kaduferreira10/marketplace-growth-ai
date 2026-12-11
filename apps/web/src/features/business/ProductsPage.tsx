@@ -146,6 +146,13 @@ export function ProductsPage() {
                 >
                   {item.pricing ? 'Recalcular' : 'Calcular preço'}
                 </Link>
+                {' · '}
+                <Link
+                  to={`/ferramentas/anuncios?produto=${item.id}`}
+                  className="font-medium text-brand-600 underline underline-offset-2"
+                >
+                  Gerar anúncio
+                </Link>
               </p>
               {item.description && (
                 <p className="text-text-muted break-words">{item.description}</p>

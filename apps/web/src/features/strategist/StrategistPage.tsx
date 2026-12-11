@@ -6,14 +6,20 @@ import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ErrorBlock, LoadingBlock } from '../../components/ui/QueryState';
-import { UsageNote } from './UsageNote';
-import { createConversation, useConversations, useDeleteConversation } from './use-strategist';
+import { UsageNote } from '../../components/ui/UsageNote';
+import {
+  createConversation,
+  useConversations,
+  useDeleteConversation,
+  useStrategistUsage,
+} from './use-strategist';
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 /** Estrategista: lista de conversas (RN-05). */
 export function StrategistPage() {
   const conversations = useConversations();
+  const usage = useStrategistUsage();
   const remove = useDeleteConversation();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +52,7 @@ export function StrategistPage() {
         description="Tire dúvidas e planeje os próximos passos do seu negócio."
       />
       <div className="space-y-4">
-        <UsageNote />
+        <UsageNote usage={usage.data} unit="consultas" />
         <Button className="w-full sm:w-auto" onClick={start} disabled={creating}>
           <Plus className="mr-1.5 size-4" aria-hidden="true" />
           Nova conversa

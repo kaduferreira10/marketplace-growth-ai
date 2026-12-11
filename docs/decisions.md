@@ -232,6 +232,15 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Comandos do modo simulado** (só para experimentar sem IA, não existem com a IA real): `/tarefa ...`, `/meta ...`, `/fato ...`, `/preco custo margem`.
 - **Fora desta etapa:** extras de jornada do Pro e qualquer chamada real à IA (dependem do uso pago).
 
+## D-027 · Gerador de anúncios (modo simulado)
+
+- **Data:** 2026-12-11 · **Status:** Aprovada (Etapa 10, sem custo: fornecedor simulado da D-025).
+- **Geração:** a partir de um produto cadastrado pelo usuário, do marketplace escolhido e de detalhes opcionais (até 1000 caracteres, não guardados). Contexto: produto, nicho, descrição do negócio e fatos da memória — só do usuário autenticado. Prompt versionado `listing.v1`; saída estruturada validada com Zod (`listingContentSchema`); saída inválida → 502 amigável, nada gravado, não conta no limite.
+- **Sem especificações inventadas (RN-09.4):** o que faltar vem como `[preencher: ...]`; a tela destaca esses trechos e avisa quantos faltam. Limites de caracteres e regras dos marketplaces não são afirmados: a tela orienta conferir no portal (RN-09.3).
+- **Versões (RN-09.5):** cada geração cria um `Listing` novo; versão = maior versão do mesmo produto e marketplace + 1 (linha do produto travada). Editar altera a versão aberta, sem criar outra. Excluir o produto mantém os anúncios, sem vínculo. Sem migration (usa o modelo existente).
+- **Limite (RN-11):** cada geração com sucesso conta uma; **provisório e configurável:** `AI_LIMIT_LISTING_FREE=10`, `AI_LIMIT_LISTING_PRO=100`, até os testes de custo. Separado do limite do estrategista. Usa o papel de modelo `STRATEGIST`.
+- **Interface:** Ferramentas → Gerador de anúncios (gerar e lista) e página do anúncio (copiar cada parte, escolher outro título, editar, excluir); atalho "Gerar anúncio" em cada produto.
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

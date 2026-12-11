@@ -15,6 +15,7 @@ import { createDashboardRoutes } from './modules/dashboard/routes';
 import { createDiagnosticRoutes } from './modules/diagnostic/routes';
 import { createFeeProfileRoutes } from './modules/fee-profiles/routes';
 import { createMemoryRoutes } from './modules/memory/routes';
+import { createListingRoutes } from './modules/listings/routes';
 import { createJourneyRoutes } from './modules/journey/routes';
 import { createMeRoutes } from './modules/me/routes';
 import { createStrategistRoutes } from './modules/strategist/routes';
@@ -63,7 +64,8 @@ export function createApiRoutes(deps: AppDeps) {
     .route('/plan-items', createPlanRoutes(deps.auth, deps.db))
     .route('/activities', createActivityRoutes(deps.auth, deps.db))
     .route('/fee-profiles', createFeeProfileRoutes(deps.auth, deps.db))
-    .route('/strategist', createStrategistRoutes(deps.auth, deps.db, deps.ai));
+    .route('/strategist', createStrategistRoutes(deps.auth, deps.db, deps.ai))
+    .route('/listings', createListingRoutes(deps.auth, deps.db, deps.ai));
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;

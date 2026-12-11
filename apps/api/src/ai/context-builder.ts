@@ -6,6 +6,7 @@ import {
   PLAN_ITEM_STATUS_LABELS,
   PRODUCT_STATUS_LABELS,
   SALES_EXPERIENCE_LABELS,
+  type Marketplace,
 } from '@mgai/shared';
 import { formatDateOnly } from '../lib/dates';
 import type { Database } from '../lib/prisma';
@@ -209,4 +210,39 @@ export async function buildStrategistContext(db: Database, userId: UserId): Prom
     used += size;
   }
   return kept.join('\n\n');
+}
+
+/**
+ * Dados para o gerador de anúncios (RN-09.2): produto, marketplace e contexto do negócio,
+ * só do usuário autenticado. Devolve null se o produto não for dele.
+ */
+export async function buildListingInput(
+  db: Database,
+  userId: UserId,
+  productId: string,
+  marketplace: Marketplace,
+  notes?: string,
+) {
+  const [product, business] = await Promise.all([
+    db.product.findFirst({
+      where: { id: productId, userId },
+      select: { id: true, name: true, description: true },
+    }),
+    db.business.findUnique({
+      where: { userId },
+      select: { name: true, niche: true, description: true, memory: true },
+    }),
+  ]);
+  if (!product) return null;
+  const facts = business ? parseMemory(business.memory).facts : [];
+  const lines = [
+    `Marketplace: ${MARKETPLACE_LABELS[marketplace]}`,
+    `Produto: ${product.name}`,
+    `Descrição informada pelo usuário: ${product.description ?? 'não informada'}`,
+    `Detalhes adicionais do usuário: ${notes ?? 'nenhum'}`,
+    business?.niche ? `Nicho do negócio: ${business.niche}` : null,
+    business?.description ? `Sobre o negócio: ${business.description}` : null,
+    facts.length > 0 ? `Fatos do negócio:\n${facts.map((f) => `- ${f.text}`).join('\n')}` : null,
+  ];
+  return { product, text: lines.filter(Boolean).join('\n') };
 }

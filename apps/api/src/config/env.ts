@@ -28,6 +28,9 @@ const envSchema = z
     /** Consultas ao estrategista por mês (RN-11). Valores provisórios até os testes de custo. */
     AI_LIMIT_STRATEGIST_FREE: z.coerce.number().int().min(0).default(20),
     AI_LIMIT_STRATEGIST_PRO: z.coerce.number().int().min(0).default(300),
+    /** Gerações de anúncio por mês (RN-09.5). Provisórias, como as consultas. */
+    AI_LIMIT_LISTING_FREE: z.coerce.number().int().min(0).default(10),
+    AI_LIMIT_LISTING_PRO: z.coerce.number().int().min(0).default(100),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

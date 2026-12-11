@@ -31,36 +31,57 @@ async function currentPlan(db: Database, userId: UserId, now: Date) {
   return active && sub ? sub.plan : 'FREE';
 }
 
+/** Recursos com limite mensal por plano e o que conta como uso (só chamadas com sucesso). */
+const LIMITED = {
+  strategist: {
+    feature: 'STRATEGIST',
+    message: (n: number) => `as ${n} consultas ao estrategista`,
+  },
+  listing: {
+    feature: 'LISTING',
+    message: (n: number) => `as ${n} gerações de anúncio`,
+  },
+} as const satisfies Record<keyof AiLimits, { feature: AiFeature; message: (n: number) => string }>;
+export type LimitedFeature = keyof AiLimits;
+
 /**
  * Verificação de limite **antes** da chamada e registro de uso depois (CLAUDE.md, seção 6).
- * Cada mensagem do usuário ao estrategista conta uma consulta (RN-05.7); falhas não contam.
+ * Cada mensagem ao estrategista conta uma consulta (RN-05.7) e cada anúncio gerado, uma geração
+ * (RN-09.5); falhas não contam.
  */
 export function createAiUsageService(db: Database, limits: AiLimits, clock = () => new Date()) {
-  async function strategistQuota(userId: UserId) {
+  /** Consumo do mês de um recurso com limite por plano (RN-11). */
+  async function quota(userId: UserId, feature: LimitedFeature) {
     const now = clock();
     const { start, end } = monthWindow(now);
     const [plan, used] = await Promise.all([
       currentPlan(db, userId, now),
       db.aiUsage.count({
-        where: { userId, feature: 'STRATEGIST', success: true, createdAt: { gte: start, lt: end } },
+        where: {
+          userId,
+          feature: LIMITED[feature].feature,
+          success: true,
+          createdAt: { gte: start, lt: end },
+        },
       }),
     ]);
-    return { plan, used, limit: limits.strategist[plan], resetsAt: end.toISOString() };
+    return { plan, used, limit: limits[feature][plan], resetsAt: end.toISOString() };
   }
 
   return {
-    strategistQuota,
+    quota,
 
-    async assertStrategistAllowed(userId: UserId) {
-      const quota = await strategistQuota(userId);
-      if (quota.used >= quota.limit) {
+    /** Bloqueia antes de chamar a IA quando o limite do mês acabou. */
+    async assertAllowed(userId: UserId, feature: LimitedFeature) {
+      const current = await quota(userId, feature);
+      if (current.used >= current.limit) {
         throw new AppError(
           429,
           'AI_LIMIT_REACHED',
-          `Você usou as ${quota.limit} consultas do mês ao estrategista. O limite renova no próximo mês.`,
+          `Você usou ${LIMITED[feature].message(current.limit)} do mês. O limite renova no próximo mês.`,
         );
       }
-      return quota;
+      return current;
     },
 
     /** Análise inicial: até `ONBOARDING_ATTEMPTS_PER_MONTH` tentativas no mês (com falhas). */

@@ -7,3 +7,4 @@ export * from './business';
 export * from './pricing';
 export * from './strategist';
 export * from './memory';
+export * from './listing';

@@ -27,7 +27,10 @@ class SpyProvider extends SimulatedLlmProvider {
 }
 const spy = new SpyProvider();
 const { app, db } = createTestApp({
-  ai: { provider: spy, limits: { strategist: { FREE: 50, PRO: 50 } } },
+  ai: {
+    provider: spy,
+    limits: { strategist: { FREE: 50, PRO: 50 }, listing: { FREE: 2, PRO: 4 } },
+  },
 });
 
 /** Fornecedor que devolve JSON fora do formato na análise inicial. */

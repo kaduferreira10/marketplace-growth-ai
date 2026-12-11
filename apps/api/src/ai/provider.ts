@@ -65,6 +65,7 @@ export interface ModelRoles {
 /** Limites mensais por plano (RN-11). */
 export interface AiLimits {
   strategist: { FREE: number; PRO: number };
+  listing: { FREE: number; PRO: number };
 }
 
 export interface AiDeps {
