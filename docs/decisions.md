@@ -211,6 +211,16 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Onde fica:** Ferramentas → Calculadora de preço e Taxas dos marketplaces. O gerador de anúncios continua "em breve".
 - Sem migration e sem dependências novas.
 
+## D-025 · Núcleo de IA em modo simulado (custo zero)
+
+- **Data:** 2026-12-11 · **Status:** Aprovada. O responsável autorizou a integração **desde que o uso seja gratuito por enquanto**. Como a API da Anthropic não tem uso gratuito (toda chamada é cobrada), esta etapa não faz nenhuma chamada real.
+- **Fornecedor simulado** (`apps/api/src/ai/providers/simulated.ts`): determinístico, sem rede e sem custo; respostas marcadas como "Modo simulado" e a interface avisa que não são geradas por IA. Implementa o mesmo contrato `LlmProvider` que o adaptador real vai usar.
+- **Adaptador da Anthropic e a dependência `@anthropic-ai/sdk`:** ficam para quando o uso pago for aprovado (não faria sentido sem créditos). `AI_PROVIDER` aceita só `simulated` por enquanto; a chave nunca entra no repositório.
+- **Pronto e testado:** chat com streaming (SSE), conversas e histórico (últimas 20 mensagens), prompt versionado (`strategist.v1`), contexto do usuário com orçamento e marcado como dados, registro de uso de toda chamada (inclusive falhas) e verificação de limite **antes** da chamada.
+- **Limites (RN-11):** cada mensagem conta uma consulta; falhas não contam; mês civil no fuso de São Paulo; Pro só se ativo e dentro da validade. Valores **provisórios** e configuráveis (`AI_LIMIT_STRATEGIST_FREE=20`, `AI_LIMIT_STRATEGIST_PRO=300`) até os testes de custo. Mensagens simultâneas podem passar o limite em uma unidade (aceitável no MVP).
+- **Pendentes até haver uso pago:** testes de custo, escolha dos modelos por papel e limites definitivos.
+- **Dependência nova no frontend:** `react-markdown` 10.1.0 (já aprovada na D-017), sem HTML bruto.
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

@@ -9,7 +9,16 @@ const base = {
 
 describe('loadEnv', () => {
   it('aplica valores padrão em desenvolvimento', () => {
-    expect(loadEnv(base)).toEqual({ ...base, NODE_ENV: 'development', PORT: 3000 });
+    expect(loadEnv(base)).toEqual({
+      ...base,
+      NODE_ENV: 'development',
+      PORT: 3000,
+      AI_PROVIDER: 'simulated',
+      AI_MODEL_STRATEGIST: 'simulado',
+      AI_MODEL_FAST: 'simulado',
+      AI_LIMIT_STRATEGIST_FREE: 20,
+      AI_LIMIT_STRATEGIST_PRO: 300,
+    });
   });
 
   it('converte a porta para número', () => {
@@ -46,5 +55,13 @@ describe('loadEnv', () => {
     }
     expect(message).toBe('Variáveis de ambiente inválidas: DATABASE_URL, NODE_ENV, PORT');
     expect(message).not.toMatch(/segredo-123|senha-secreta/);
+  });
+
+  it('IA: só o fornecedor simulado é aceito por enquanto; limites numéricos', () => {
+    expect(() => loadEnv({ ...base, AI_PROVIDER: 'anthropic' })).toThrow(/AI_PROVIDER/);
+    expect(loadEnv({ ...base, AI_LIMIT_STRATEGIST_FREE: '5' }).AI_LIMIT_STRATEGIST_FREE).toBe(5);
+    expect(() => loadEnv({ ...base, AI_LIMIT_STRATEGIST_PRO: '-1' })).toThrow(
+      /AI_LIMIT_STRATEGIST_PRO/,
+    );
   });
 });

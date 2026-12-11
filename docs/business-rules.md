@@ -145,7 +145,7 @@ Regras derivadas do Documento Mestre (`product-requirements.md`) e das decisões
 | Histórico de conversas          | **[A DEFINIR: ex. últimas N conversas]**     | completo                                           |
 
 1. Preços experimentais do Pro: **R$ 29,90/mês** e **R$ 197,00/ano**.
-2. Limites numéricos definidos **após testes de custo** com o modelo escolhido (Etapa 8), garantindo que o custo médio de IA de um usuário Pro caiba com folga no preço.
+2. Limites numéricos definidos **após testes de custo** com o modelo escolhido (Etapa 8), garantindo que o custo médio de IA de um usuário Pro caiba com folga no preço. Até lá, valores provisórios configuráveis (D-025).
 3. Limites contados por **mês civil** (fuso America/Sao_Paulo). **[A DEFINIR: mês civil ou ciclo a partir da ativação]**
 4. Ao atingir o limite: a ação é bloqueada com mensagem clara e convite ao Pro; o restante do produto continua funcionando.
 5. Limite de segurança diário de custo por usuário, independente do plano, para conter abuso. **[A DEFINIR valor]**

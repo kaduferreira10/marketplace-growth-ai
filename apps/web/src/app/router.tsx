@@ -15,13 +15,14 @@ import { ProductsPage } from '../features/business/ProductsPage';
 import { ProfilePage } from '../features/business/ProfilePage';
 import { SuppliersPage } from '../features/business/SuppliersPage';
 import { TasksPage } from '../features/business/TasksPage';
-import { StrategistPage } from '../features/coming-soon/ComingSoonPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
 import { JourneyDetailPage } from '../features/journey/JourneyDetailPage';
 import { JourneyPage } from '../features/journey/JourneyPage';
 import { PrivacyPage, TermsPage } from '../features/legal/LegalPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { ConversationPage } from '../features/strategist/ConversationPage';
+import { StrategistPage } from '../features/strategist/StrategistPage';
 import { FeeProfilesPage } from '../features/tools/FeeProfilesPage';
 import { PricingPage } from '../features/tools/PricingPage';
 import { ToolsPage } from '../features/tools/ToolsPage';
@@ -73,6 +74,7 @@ export const router = createBrowserRouter([
             children: [
               { path: '/', element: <DashboardPage /> },
               { path: '/estrategista', element: <StrategistPage /> },
+              { path: '/estrategista/:id', element: <ConversationPage /> },
               { path: '/jornada', element: <JourneyPage /> },
               { path: '/jornada/:id', element: <JourneyDetailPage /> },
               { path: '/ferramentas', element: <ToolsPage /> },

@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
+import { SimulatedLlmProvider } from './ai/providers/simulated';
 import { createApp } from './app';
 import { loadEnv } from './config/env';
 import { createAuth } from './lib/auth';
@@ -34,6 +35,14 @@ const app = createApp(
     checkDatabase: () => isDatabaseReachable(db),
     auth,
     db,
+    // Por enquanto só o fornecedor simulado: nenhuma chamada real a IA e nenhum custo (D-025).
+    ai: {
+      provider: new SimulatedLlmProvider(),
+      models: { strategist: env.AI_MODEL_STRATEGIST, fast: env.AI_MODEL_FAST },
+      limits: {
+        strategist: { FREE: env.AI_LIMIT_STRATEGIST_FREE, PRO: env.AI_LIMIT_STRATEGIST_PRO },
+      },
+    },
     appOrigin: new URL(env.BETTER_AUTH_URL).origin,
   },
   { webDistPath },

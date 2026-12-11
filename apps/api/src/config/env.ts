@@ -17,6 +17,17 @@ const envSchema = z
     /** Obrigatórias em produção; em desenvolvimento/teste os e-mails não são enviados. */
     RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(3).optional(),
+    /**
+     * Fornecedor de IA (D-025). Por enquanto só o simulado: sem chamadas reais e sem custo.
+     * O adaptador da Anthropic entra quando o uso pago for aprovado.
+     */
+    AI_PROVIDER: z.enum(['simulated']).default('simulated'),
+    /** Modelos por papel (CLAUDE.md, seção 6). No modo simulado, apenas identificam o registro. */
+    AI_MODEL_STRATEGIST: z.string().min(1).default('simulado'),
+    AI_MODEL_FAST: z.string().min(1).default('simulado'),
+    /** Consultas ao estrategista por mês (RN-11). Valores provisórios até os testes de custo. */
+    AI_LIMIT_STRATEGIST_FREE: z.coerce.number().int().min(0).default(20),
+    AI_LIMIT_STRATEGIST_PRO: z.coerce.number().int().min(0).default(300),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

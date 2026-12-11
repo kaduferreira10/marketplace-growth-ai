@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-**Etapa 7 — Calculadora de precificação: concluída (aguardando revisão).** Próxima: Etapa 8 — Núcleo de IA.
+**Etapa 8 — Núcleo de IA (modo simulado): concluída (aguardando revisão).** Próxima: Etapa 9 — Memória e ferramentas.
 
 ## Etapas concluídas
 
@@ -17,7 +17,47 @@
 | 4 — Estrutura e diagnóstico     | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo                |
 | 5 — Jornada e dashboard         | 2026-12-11 | `48ce9f7`            | Templates v1, tarefas, progresso, fases, próxima ação, Início                       |
 | 6 — Meu negócio e planejador    | 2026-12-11 | _a registrar_        | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico   |
-| 7 — Calculadora de precificação | 2026-12-11 | _a registrar_        | Fórmulas RN-07, perfis de taxa com fonte e data, simulações, preço salvo no produto |
+| 7 — Calculadora de precificação | 2026-12-11 | `3d2028c`            | Fórmulas RN-07, perfis de taxa com fonte e data, simulações, preço salvo no produto |
+| 8 — Núcleo de IA (simulado)     | 2026-12-11 | _a registrar_        | Chat com streaming, contexto, uso e limites; fornecedor simulado sem custo          |
+
+## Etapa 8 — Núcleo de IA (modo simulado)
+
+### Realizado
+
+- **Custo zero** (D-025): a API da Anthropic não tem uso gratuito, então a etapa usa um **fornecedor simulado**, sem nenhuma chamada real. As respostas e a tela avisam que não são geradas por IA.
+- **Camada de IA** em `apps/api/src/ai/`: contrato neutro `LlmProvider`, fornecedor simulado, modelos por papel vindos do ambiente, prompt versionado do estrategista (`strategist.v1`, com as proibições do RN-05), montagem do contexto só com os dados do usuário (perfil, jornadas e próxima tarefa, taxas cadastradas, produtos, fornecedores, planejamento) com orçamento de tamanho, e uso/limites.
+- **Estrategista:** conversas (criar, listar, abrir, excluir), resposta em streaming, título pela primeira pergunta, histórico das últimas 20 mensagens.
+- **Uso e limites:** toda chamada registra uso (inclusive falhas); o limite do plano é verificado **antes** de chamar a IA; cada mensagem conta uma consulta; falhas não contam; mês civil no fuso de São Paulo. Limites provisórios: 20 (Gratuito) e 300 (Pro), configuráveis.
+- **API:** `GET /api/strategist/usage`; `GET/POST /api/strategist/conversations`; `GET/DELETE /api/strategist/conversations/:id`; `POST /api/strategist/conversations/:id/messages` (SSE).
+- **Interface:** lista de conversas e chat mobile-first com campo fixo acima do menu, Enter para enviar, respostas em Markdown sem HTML bruto, consultas usadas no mês.
+- Dependência nova: `react-markdown` 10.1.0 (aprovada na D-017). Sem migration. `.env.example` com as variáveis de IA.
+- Documentação: D-025, `architecture.md`, nota no RN-11.
+
+### Testes realizados
+
+| Verificação                                                                                                                                                           | Resultado              |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `pnpm test` — 133 testes (shared 35, api 98)                                                                                                                          | ✅ passou              |
+| Streaming em pedaços; mensagens gravadas; título; uso registrado (fornecedor, modelo do papel, tokens); histórico enviado na mensagem seguinte                        | ✅                     |
+| Limite: a 4ª consulta (limite de teste 3) → 429 **sem chamar a IA** e sem gravar a pergunta; Pro ativo libera; Pro vencido volta ao Gratuito                          | ✅                     |
+| Falha do fornecedor: aviso ao usuário, uso registrado como falha, não conta consulta, pergunta mantida                                                                | ✅                     |
+| Mês civil em São Paulo (virada às 03:00 UTC)                                                                                                                          | ✅                     |
+| **Contexto:** contém os dados de A (produto, custo, decisão, fase e próxima tarefa, "nenhuma taxa") e nada de B                                                       | ✅                     |
+| **Acesso cruzado:** B não lê, exclui nem escreve na conversa de A (404); uso separado por usuário                                                                     | ✅                     |
+| **Mutação:** sem a verificação de limite ou sem o filtro de usuário no contexto, os testes falham                                                                     | ✅                     |
+| Variáveis de IA: só `simulated` aceito; limites numéricos validados                                                                                                   | ✅                     |
+| Navegador (iPhone 13): aviso de simulado, uso do mês, nova conversa, streaming, Markdown, campo acima do menu, Enter, excluir; computador conferido (11 verificações) | ✅                     |
+| Sem rolagem lateral no celular; erros no console                                                                                                                      | ✅ nenhum              |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                      | ✅                     |
+| CI desta etapa                                                                                                                                                        | ⏳ executa após o push |
+
+### Problemas pendentes
+
+1. **Uso pago da IA:** para respostas reais, é preciso aprovar gasto com a API da Anthropic. Então: adaptador real (`@anthropic-ai/sdk`), testes de custo, escolha dos modelos e limites definitivos.
+2. **Prazo do aviso de taxa antiga:** 90 dias provisório (RN-08.4).
+3. **Revisão do conteúdo das jornadas v1** (RN-03.8).
+4. `docs/product-requirements.md` ausente; itens **[A DEFINIR]** em `business-rules.md`.
+5. Homologação: IP real no Railway (D-020), Resend, Neon. Textos definitivos de Termos e Privacidade (Etapa 11).
 
 ## Etapa 7 — Calculadora de precificação
 
@@ -33,22 +73,22 @@
 
 ### Testes realizados
 
-| Verificação                                                                                                                                                                        | Resultado              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `pnpm test` — 124 testes (shared 35, api 89)                                                                                                                                       | ✅ passou              |
-| Fórmulas com exemplo calculado à mão (R$ 43,34), divisão exata, prejuízo e margem negativa, inviável, simulações                                                                   | ✅                     |
-| 2.000 combinações: o sugerido cobre a margem e um centavo a menos não cobre                                                                                                        | ✅                     |
-| **Mutação:** arredondamento comum no lugar de "para cima" → testes falham                                                                                                          | ✅                     |
-| Percentuais no padrão brasileiro (12,5 → 1.250 pontos-base)                                                                                                                        | ✅                     |
-| Perfis: fonte obrigatória, data no futuro, 100% e link não http(s) recusados                                                                                                       | ✅                     |
-| Salvar no produto: perfil prevalece sobre taxa digitada; origem registrada e mantida após excluir o perfil; preço escolhido; inviável → 400; JSON desconhecido lido como null      | ✅                     |
-| **Acesso cruzado:** B não lê, altera, exclui nem usa o perfil de A; não lê nem salva preço no produto de A                                                                         | ✅                     |
-| **Mutação:** sem o filtro de usuário na busca do perfil, o teste de acesso cruzado falha                                                                                           | ✅                     |
-| Navegador (iPhone 13): taxa com fonte e aviso, calculadora a partir do produto, R$ 43,34, preço testado, inviável, campo inválido, salvar, recalcular, histórico (19 verificações) | ✅                     |
-| Sem rolagem lateral no celular; computador em duas colunas                                                                                                                         | ✅                     |
-| Erros no console                                                                                                                                                                   | ✅ nenhum              |
-| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                   | ✅                     |
-| CI desta etapa                                                                                                                                                                     | ⏳ executa após o push |
+| Verificação                                                                                                                                                                        | Resultado                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `pnpm test` — 124 testes (shared 35, api 89)                                                                                                                                       | ✅ passou                   |
+| Fórmulas com exemplo calculado à mão (R$ 43,34), divisão exata, prejuízo e margem negativa, inviável, simulações                                                                   | ✅                          |
+| 2.000 combinações: o sugerido cobre a margem e um centavo a menos não cobre                                                                                                        | ✅                          |
+| **Mutação:** arredondamento comum no lugar de "para cima" → testes falham                                                                                                          | ✅                          |
+| Percentuais no padrão brasileiro (12,5 → 1.250 pontos-base)                                                                                                                        | ✅                          |
+| Perfis: fonte obrigatória, data no futuro, 100% e link não http(s) recusados                                                                                                       | ✅                          |
+| Salvar no produto: perfil prevalece sobre taxa digitada; origem registrada e mantida após excluir o perfil; preço escolhido; inviável → 400; JSON desconhecido lido como null      | ✅                          |
+| **Acesso cruzado:** B não lê, altera, exclui nem usa o perfil de A; não lê nem salva preço no produto de A                                                                         | ✅                          |
+| **Mutação:** sem o filtro de usuário na busca do perfil, o teste de acesso cruzado falha                                                                                           | ✅                          |
+| Navegador (iPhone 13): taxa com fonte e aviso, calculadora a partir do produto, R$ 43,34, preço testado, inviável, campo inválido, salvar, recalcular, histórico (19 verificações) | ✅                          |
+| Sem rolagem lateral no celular; computador em duas colunas                                                                                                                         | ✅                          |
+| Erros no console                                                                                                                                                                   | ✅ nenhum                   |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                   | ✅                          |
+| CI desta etapa                                                                                                                                                                     | ✅ passou (run 48794757600) |
 
 ### Problemas pendentes
 
@@ -89,7 +129,7 @@
 | Sem rolagem lateral no celular em todas as telas novas; computador conferido                                                                                                                          | ✅                                             |
 | Erros no console                                                                                                                                                                                      | ✅ só o 409 esperado da remoção de marketplace |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                      | ✅                                             |
-| CI desta etapa                                                                                                                                                                                        | ⏳ executa após o push                         |
+| CI desta etapa                                                                                                                                                                                        | ✅ passou (run 48771864853)                    |
 
 ### Problemas pendentes
 
@@ -146,7 +186,7 @@
 
 ## Próxima tarefa recomendada
 
-**Etapa 8 — Núcleo de IA:** interface `LlmProvider`, adaptador Anthropic, chat com streaming, montagem de contexto, registro de uso, verificação de limites, testes de custo e escolha dos modelos (`docs/roadmap.md`). Exige autorização da integração e a chave da API da Anthropic, só no servidor.
+**Etapa 9 — Memória e ferramentas:** resumos de conversa, fatos consolidados (ver e editar em Meu negócio), ferramentas com propostas que o usuário confirma, análise inicial do diagnóstico (`docs/roadmap.md`). Pode ser feita no modo simulado; a qualidade real depende da IA paga.
 
 ## Etapa 4 — Estrutura do app e diagnóstico
 
@@ -182,7 +222,7 @@
 | Navegador no computador: menu lateral                                                                                             | ✅                                              |
 | Erros no console                                                                                                                  | ✅ nenhum (além dos 401 esperados de visitante) |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                  | ✅                                              |
-| CI desta etapa                                                                                                                    | ⏳ executa após o push                          |
+| CI desta etapa                                                                                                                    | ✅ passou (run 48684293523)                     |
 
 ### Problemas pendentes
 

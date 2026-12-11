@@ -109,7 +109,8 @@ Todas as tabelas de dados do usuário têm `userId` (indexado), mesmo quando der
 ```
 apps/api/src/ai/
 ├─ provider.ts          # interface LlmProvider (contrato neutro)
-├─ providers/anthropic.ts  # única implementação no MVP
+├─ providers/simulated.ts  # fornecedor simulado, sem custo (D-025)
+├─ providers/anthropic.ts  # adaptador real, quando o uso pago for aprovado
 ├─ models.ts            # papéis → modelos (lidos do ambiente)
 ├─ prompts/             # prompts versionados (texto)
 ├─ tools/               # ferramentas do estrategista (schemas Zod)

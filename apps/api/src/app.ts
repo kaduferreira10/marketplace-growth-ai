@@ -5,6 +5,7 @@ import { Hono } from 'hono';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
+import type { AiDeps } from './ai/provider';
 import type { Auth } from './lib/auth';
 import type { Database } from './lib/prisma';
 import { AppError } from './lib/errors';
@@ -15,6 +16,7 @@ import { createDiagnosticRoutes } from './modules/diagnostic/routes';
 import { createFeeProfileRoutes } from './modules/fee-profiles/routes';
 import { createJourneyRoutes } from './modules/journey/routes';
 import { createMeRoutes } from './modules/me/routes';
+import { createStrategistRoutes } from './modules/strategist/routes';
 import { createPlanRoutes } from './modules/plan/routes';
 import { createProductRoutes } from './modules/products/routes';
 import { createSupplierRoutes } from './modules/suppliers/routes';
@@ -25,6 +27,8 @@ export interface AppDeps {
   checkDatabase: () => Promise<boolean>;
   auth: Auth;
   db: Database;
+  /** Fornecedor de IA, modelos por papel e limites (D-025). */
+  ai: AiDeps;
   /** Origem pública do app (ex.: https://app.exemplo.com.br), usada na proteção CSRF. */
   appOrigin: string;
 }
@@ -56,7 +60,8 @@ export function createApiRoutes(deps: AppDeps) {
     .route('/products', createProductRoutes(deps.auth, deps.db))
     .route('/plan-items', createPlanRoutes(deps.auth, deps.db))
     .route('/activities', createActivityRoutes(deps.auth, deps.db))
-    .route('/fee-profiles', createFeeProfileRoutes(deps.auth, deps.db));
+    .route('/fee-profiles', createFeeProfileRoutes(deps.auth, deps.db))
+    .route('/strategist', createStrategistRoutes(deps.auth, deps.db, deps.ai));
 }
 
 export type ApiRoutes = ReturnType<typeof createApiRoutes>;
