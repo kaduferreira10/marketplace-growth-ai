@@ -4,23 +4,73 @@
 
 ## Estado atual
 
-**Etapa 10 — Gerador de anúncios (modo simulado): concluída (aguardando revisão).** Próxima: Etapa 11 — Planos, LGPD e endurecimento.
+**Etapa 11 — Planos, LGPD e endurecimento: concluída (aguardando revisão).** Próxima: Etapa 12 — Testes finais e lançamento.
 
 ## Etapas concluídas
 
-| Etapa                           | Data       | Commit               | Resumo                                                                              |
-| ------------------------------- | ---------- | -------------------- | ----------------------------------------------------------------------------------- |
-| 0 — Documentação e decisões     | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                                       |
-| 1 — Fundação                    | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória                         |
-| 2 — Banco de dados              | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real                 |
-| 3 — Autenticação                | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso                |
-| 4 — Estrutura e diagnóstico     | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo                |
-| 5 — Jornada e dashboard         | 2026-12-11 | `48ce9f7`            | Templates v1, tarefas, progresso, fases, próxima ação, Início                       |
-| 6 — Meu negócio e planejador    | 2026-12-11 | `6b4edd4`            | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico   |
-| 7 — Calculadora de precificação | 2026-12-11 | `3d2028c`            | Fórmulas RN-07, perfis de taxa com fonte e data, simulações, preço salvo no produto |
-| 8 — Núcleo de IA (simulado)     | 2026-12-11 | `2d786b0`            | Chat com streaming, contexto, uso e limites; fornecedor simulado sem custo          |
-| 9 — Memória e ferramentas       | 2026-12-11 | `6568672`            | Memória do negócio, ferramentas com propostas confirmadas, resumos, análise inicial |
-| 10 — Gerador de anúncios        | 2026-12-11 | _a registrar_        | Anúncios por marketplace, validados, editáveis e versionados, com limite por plano  |
+| Etapa                             | Data       | Commit               | Resumo                                                                              |
+| --------------------------------- | ---------- | -------------------- | ----------------------------------------------------------------------------------- |
+| 0 — Documentação e decisões       | 2026-12-10 | `f651522`, `1a45ae3` | Documentos do projeto, decisões D-001 a D-016                                       |
+| 1 — Fundação                      | 2026-12-10 | `8d0a609`            | Monorepo, ferramentas, CI, rota de saúde, página provisória                         |
+| 2 — Banco de dados                | 2026-12-10 | `80bebef`            | Prisma 7, schema completo do MVP, isolamento, testes com banco real                 |
+| 3 — Autenticação                  | 2026-12-10 | `b6346a0`, `ccf253f` | Better Auth, cadastro, login, e-mail, senha, sessão, telas de acesso                |
+| 4 — Estrutura e diagnóstico       | 2026-12-11 | `47fb712`            | Navegação, diagnóstico com rascunho, perfil, negócio, jornadas, demo                |
+| 5 — Jornada e dashboard           | 2026-12-11 | `48ce9f7`            | Templates v1, tarefas, progresso, fases, próxima ação, Início                       |
+| 6 — Meu negócio e planejador      | 2026-12-11 | `6b4edd4`            | Perfil, produtos, fornecedores, metas, investimento, decisões, tarefas, histórico   |
+| 7 — Calculadora de precificação   | 2026-12-11 | `3d2028c`            | Fórmulas RN-07, perfis de taxa com fonte e data, simulações, preço salvo no produto |
+| 8 — Núcleo de IA (simulado)       | 2026-12-11 | `2d786b0`            | Chat com streaming, contexto, uso e limites; fornecedor simulado sem custo          |
+| 9 — Memória e ferramentas         | 2026-12-11 | `6568672`            | Memória do negócio, ferramentas com propostas confirmadas, resumos, análise inicial |
+| 10 — Gerador de anúncios          | 2026-12-11 | `20519cf`            | Anúncios por marketplace, validados, editáveis e versionados, com limite por plano  |
+| 11 — Planos, LGPD e endurecimento | 2026-12-11 | _a registrar_        | Ativação do Pro, exportar/excluir conta, Termos e Privacidade, limites e cabeçalhos |
+
+## Etapa 11 — Planos, LGPD e endurecimento
+
+### Realizado
+
+- **Ativação manual do Pro** (D-006, D-028): `pnpm admin:plan --email X --pro --period MONTHLY|ANNUAL [--start] [--notes]`, `--free` e consulta. Funciona também em produção a partir do build. Configurações mostra o plano, a validade do Pro e o uso do mês (consultas e gerações de anúncio).
+- **LGPD:** em Configurações → Seus dados, **baixar meus dados** (JSON completo, sem segredos) e **excluir minha conta** com a senha (tudo apagado em cascata, sessão encerrada, aviso no login).
+- **Termos de uso e Política de privacidade:** rascunhos completos, incluindo o envio de dados ao fornecedor de IA (RN-13.3) e o modo simulado; dados da empresa e contato **[A DEFINIR]**.
+- **Endurecimento:** 10 requisições por minuto por usuário nas rotas de IA (provisório); corpo limitado a 100 KB; `Permissions-Policy`. Plano vigente calculado num só lugar.
+- Sem migration e sem dependências novas. Documentação: D-028, comandos administrativos no `CLAUDE.md`.
+
+### Revisão de segurança
+
+| Item verificado                                                                                                                        | Resultado                    |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Todas as rotas de dados exigem sessão (`requireAuth`); rotas não acessam o Prisma                                                      | ✅                           |
+| Consultas com `userId` (inclusive update/delete); consultas brutas só parametrizadas, sem `Unsafe`                                     | ✅                           |
+| Sem `dangerouslySetInnerHTML`/`innerHTML`; Markdown sem HTML bruto; nada em `localStorage`                                             | ✅                           |
+| Cookies de sessão `httpOnly`, `Secure` em HTTPS; CSRF por origem; CSP, HSTS, `nosniff`, `frame-ancestors 'none'`, `Permissions-Policy` | ✅                           |
+| Erros sem detalhes internos; segredos só em variáveis de ambiente (gitleaks no CI)                                                     | ✅                           |
+| Limites: login/cadastro/e-mails (Better Auth), rotas de IA por minuto e por mês, tamanho do corpo                                      | ✅                           |
+| `pnpm audit --prod`: 1 alta em dependência indireta do Prisma (`effect`, só na leitura da configuração)                                | ⚠️ decisão pendente          |
+| Limites em memória valem por instância; IP real atrás do proxy do Railway (D-020); limite diário de custo (RN-11.5)                    | ⏳ homologação / [A DEFINIR] |
+
+### Testes realizados
+
+| Verificação                                                                                                                                                                                                     | Resultado              |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `pnpm test` — 163 testes (shared 37, api 126)                                                                                                                                                                   | ✅ passou              |
+| Exportação: todos os dados de A, nada de B, sem hash da senha, tokens ou id do usuário; anexo `no-store`; 401 sem sessão                                                                                        | ✅                     |
+| Exclusão: sem senha, senha vazia, errada ou por token → 400; com a senha: 0 linhas de A em 17 tabelas, B intacto, sessão de A encerrada                                                                         | ✅                     |
+| Script do Pro: fim do período (inclusive 31/01 e 29/02), argumentos inválidos, ativar (app vê Pro e validade), vencido volta a Gratuito, voltar ao Gratuito, e-mail inexistente                                 | ✅                     |
+| Limite por minuto: bloqueia acima do máximo, por usuário, `Retry-After`, libera na janela seguinte                                                                                                              | ✅                     |
+| Corpo grande → 413; cabeçalhos de segurança presentes                                                                                                                                                           | ✅                     |
+| **Mutação:** sem o filtro de usuário na exportação, ou sem a exigência de senha na exclusão, os testes falham                                                                                                   | ✅                     |
+| Script em dev (`pnpm admin:plan`) e do build (`admin:plan:prod`) executados                                                                                                                                     | ✅                     |
+| Navegador (iPhone 13): plano e uso, baixar dados (conteúdo conferido), senha errada, excluir, aviso no login, login recusado depois, Termos e Privacidade (12 verificações); E2E das Etapas 9 e 10 reexecutados | ✅                     |
+| Sem rolagem lateral no celular; erros no console (fora os 400/401 esperados)                                                                                                                                    | ✅ nenhum              |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                                | ✅                     |
+| CI desta etapa                                                                                                                                                                                                  | ⏳ executa após o push |
+
+### Problemas pendentes
+
+1. **Uso pago da IA:** adaptador real, testes de custo, modelos e limites definitivos (20/300, 10/100, 5 tentativas, 10 por minuto) e limite diário de custo.
+2. **Dependência `effect` (alta, indireta do Prisma):** atualizar o Prisma quando corrigido ou aprovar `pnpm.overrides`.
+3. **Termos e Privacidade:** responsável, contato, foro, prazo de backups e revisão jurídica.
+4. Monitoramento de erros: adiado (D-028).
+5. Prazo do aviso de taxa antiga (90 dias); revisão das jornadas v1; `docs/product-requirements.md` ausente; itens **[A DEFINIR]**.
+6. Homologação: IP real no Railway (D-020), Resend, Neon.
 
 ## Etapa 10 — Gerador de anúncios (modo simulado)
 
@@ -36,20 +86,20 @@
 
 ### Testes realizados
 
-| Verificação                                                                                                                                                                                                                                           | Resultado              |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `pnpm test` — 154 testes (shared 37, api 117)                                                                                                                                                                                                         | ✅ passou              |
-| Geração: conteúdo validado, título = 1ª opção, versão 1 → 2 no mesmo marketplace, 1 no outro; dados enviados (produto, descrição, detalhes, marketplace) marcados como dados; uso e histórico                                                         | ✅                     |
-| Limite: 3ª geração (limite de teste 2) → 429 **sem chamar a IA**; Pro libera; limite separado do estrategista                                                                                                                                         | ✅                     |
-| Saída fora do formato: 502, nada gravado, não conta no limite, uso registrado como falha                                                                                                                                                              | ✅                     |
-| Validação: marketplace inválido, detalhes longos, produto inexistente (404, sem chamar a IA); edição com título vazio ou item vazio → 400                                                                                                             | ✅                     |
-| Edição, filtro por produto, produto excluído mantém o anúncio sem vínculo, exclusão                                                                                                                                                                   | ✅                     |
-| **Acesso cruzado:** B não gera para o produto de A nem lê, edita ou exclui o anúncio de A (404); contexto de B sem dados de A                                                                                                                         | ✅                     |
-| **Mutação:** sem o filtro de usuário no produto do contexto ou na edição, os testes falham                                                                                                                                                            | ✅                     |
-| Navegador (iPhone 13): sem produto orienta cadastrar; atalho do produto; uso do mês; gerar; trechos destacados; copiar; escolher título; editar; lista; excluir; histórico; computador conferido (21 verificações). E2E das Etapas 8 e 9 reexecutados | ✅                     |
-| Sem rolagem lateral no celular; erros no console                                                                                                                                                                                                      | ✅ nenhum              |
-| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                                                                      | ✅                     |
-| CI desta etapa                                                                                                                                                                                                                                        | ⏳ executa após o push |
+| Verificação                                                                                                                                                                                                                                           | Resultado                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `pnpm test` — 154 testes (shared 37, api 117)                                                                                                                                                                                                         | ✅ passou                   |
+| Geração: conteúdo validado, título = 1ª opção, versão 1 → 2 no mesmo marketplace, 1 no outro; dados enviados (produto, descrição, detalhes, marketplace) marcados como dados; uso e histórico                                                         | ✅                          |
+| Limite: 3ª geração (limite de teste 2) → 429 **sem chamar a IA**; Pro libera; limite separado do estrategista                                                                                                                                         | ✅                          |
+| Saída fora do formato: 502, nada gravado, não conta no limite, uso registrado como falha                                                                                                                                                              | ✅                          |
+| Validação: marketplace inválido, detalhes longos, produto inexistente (404, sem chamar a IA); edição com título vazio ou item vazio → 400                                                                                                             | ✅                          |
+| Edição, filtro por produto, produto excluído mantém o anúncio sem vínculo, exclusão                                                                                                                                                                   | ✅                          |
+| **Acesso cruzado:** B não gera para o produto de A nem lê, edita ou exclui o anúncio de A (404); contexto de B sem dados de A                                                                                                                         | ✅                          |
+| **Mutação:** sem o filtro de usuário no produto do contexto ou na edição, os testes falham                                                                                                                                                            | ✅                          |
+| Navegador (iPhone 13): sem produto orienta cadastrar; atalho do produto; uso do mês; gerar; trechos destacados; copiar; escolher título; editar; lista; excluir; histórico; computador conferido (21 verificações). E2E das Etapas 8 e 9 reexecutados | ✅                          |
+| Sem rolagem lateral no celular; erros no console                                                                                                                                                                                                      | ✅ nenhum                   |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`                                                                                                                                                                                      | ✅                          |
+| CI desta etapa                                                                                                                                                                                                                                        | ✅ passou (run 48833569495) |
 
 ### Problemas pendentes
 
@@ -261,7 +311,7 @@
 
 ## Próxima tarefa recomendada
 
-**Etapa 11 — Planos, LGPD e endurecimento:** limites finais (dependem dos testes de custo com IA paga), script de ativação manual do Pro, exportação e exclusão de conta, Termos e Privacidade, rate limit, headers de segurança, revisão de segurança e monitoramento de erros (`docs/roadmap.md`).
+**Etapa 12 — Testes finais e lançamento:** teste geral do fluxo completo, homologação (Railway, Neon, Resend), deploy **somente com autorização**, domínio e primeiros usuários (`docs/roadmap.md`). Antes do lançamento: decidir o uso pago da IA, revisar Termos e Privacidade e as jornadas v1.
 
 ## Etapa 4 — Estrutura do app e diagnóstico
 

@@ -14,12 +14,21 @@ export interface Usage {
 }
 
 /** Uso do mês de um recurso de IA (RN-11) e aviso do modo simulado. */
-export function UsageNote({ usage, unit }: { usage: Usage | undefined; unit: string }) {
+export function UsageNote({
+  usage,
+  unit,
+  hideNotice = false,
+}: {
+  usage: Usage | undefined;
+  unit: string;
+  /** Sem o aviso de modo simulado (quando a tela já mostra ou não precisa). */
+  hideNotice?: boolean;
+}) {
   if (!usage) return null;
   const { used, limit, plan, resetsAt, simulated } = usage;
   return (
     <div className="space-y-2">
-      {simulated && (
+      {simulated && !hideNotice && (
         <Alert>
           <strong>Modo simulado:</strong> o conteúdo ainda não é gerado por inteligência artificial
           e nenhum dado é enviado a um fornecedor de IA.

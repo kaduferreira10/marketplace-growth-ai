@@ -241,6 +241,17 @@ Formato: cada decisão tem identificador, data, status (**Aprovada**, **Proposta
 - **Limite (RN-11):** cada geração com sucesso conta uma; **provisório e configurável:** `AI_LIMIT_LISTING_FREE=10`, `AI_LIMIT_LISTING_PRO=100`, até os testes de custo. Separado do limite do estrategista. Usa o papel de modelo `STRATEGIST`.
 - **Interface:** Ferramentas → Gerador de anúncios (gerar e lista) e página do anúncio (copiar cada parte, escolher outro título, editar, excluir); atalho "Gerar anúncio" em cada produto.
 
+## D-028 · Planos, LGPD e endurecimento (Etapa 11)
+
+- **Data:** 2026-12-11 · **Status:** Aprovada. Limites de IA continuam provisórios (D-025, D-026, D-027) até os testes de custo; monitoramento de erros adiado (erros só no log do servidor).
+- **Ativação manual do Pro** (D-006): script `pnpm admin:plan` (mostra, ativa por período mensal/anual com início e observação, ou volta ao Gratuito). Fim do período = +1 mês/ano (dia inexistente vira o último do mês). Plano vigente calculado num só lugar (`lib/plan.ts`). Em produção roda do build (`dist/scripts/plan.js`), sem `tsx`.
+- **Exportação (RN-13.2):** `GET /api/account/export` devolve um JSON com todos os dados do usuário (conta, plano, diagnóstico, negócio, jornadas, tarefas, planejamento, produtos, fornecedores, taxas, anúncios, conversas e mensagens, histórico, uso de IA), sempre filtrado pelo usuário. Sem senha, sessões, tokens ou ids internos do usuário.
+- **Exclusão da conta (RN-13.2):** recurso nativo do Better Auth (`/api/auth/delete-user`), **sempre com a senha** (hook recusa sem senha ou por link de e-mail). Remoção em cascata no banco; sessões encerradas.
+- **Limite por minuto nas rotas de IA:** 10 requisições por minuto por usuário em cada rota que chama a IA (mensagem do estrategista, análise inicial, geração de anúncio), em memória (uma instância). Provisório. O limite diário de custo (RN-11.5) segue **[A DEFINIR]**.
+- **Endurecimento:** corpo das requisições limitado a 100 KB (413); `Permissions-Policy` sem câmera, microfone, localização e pagamento, além do CSP, HSTS e demais cabeçalhos já existentes.
+- **Termos e Privacidade:** rascunhos completos (serviço, sem vínculo com marketplaces, sem garantia de resultados, IA e fornecedores, cookies, direitos LGPD, retenção). Responsável, contato, foro e prazo de expiração de backups ficam **[A DEFINIR]**; revisão jurídica antes do lançamento.
+- **Revisão de segurança** (resultado em `PROGRESS.md`): sem pendências críticas no código. Pendente de decisão: vulnerabilidade alta em dependência indireta do Prisma (`effect` ≤ 3.22.0, via `@prisma/config`, sem entrada do usuário) — recomendação: atualizar o Prisma quando houver versão corrigida ou aprovar um `pnpm.overrides`.
+
 ## Pendentes de aprovação
 
 | Item                        | Recomendação                            | Motivo                   |

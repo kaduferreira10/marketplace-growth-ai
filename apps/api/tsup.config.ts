@@ -1,7 +1,8 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  // plan.ts: script administrativo de ativação do Pro (D-006), também usado em produção.
+  entry: ['src/index.ts', 'src/scripts/plan.ts'],
   format: ['esm'],
   platform: 'node',
   target: 'node22',

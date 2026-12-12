@@ -23,6 +23,19 @@ describe('GET /api/health', () => {
     expect(res.headers.get('content-security-policy')).toContain("default-src 'self'");
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res.headers.get('x-frame-options')).toBeTruthy();
+    expect(res.headers.get('strict-transport-security')).toContain('max-age=');
+    expect(res.headers.get('permissions-policy')).toContain('camera=()');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+  });
+
+  it('recusa corpo grande demais (413), antes de qualquer processamento', async () => {
+    const res = await app.request('/api/products', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'x'.repeat(200 * 1024) }),
+    });
+    expect(res.status).toBe(413);
+    expect(await res.json()).toMatchObject({ error: { code: 'PAYLOAD_TOO_LARGE' } });
   });
 
   it('informa banco indisponível com 503, sem detalhes internos', async () => {

@@ -4,11 +4,13 @@ import type { HealthResponse } from '@mgai/shared';
 import { Hono } from 'hono';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
+import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
 import type { AiDeps } from './ai/provider';
 import type { Auth } from './lib/auth';
 import type { Database } from './lib/prisma';
 import { AppError } from './lib/errors';
+import { createAccountRoutes } from './modules/account/routes';
 import { createActivityRoutes } from './modules/activities/routes';
 import { createBusinessRoutes } from './modules/business/routes';
 import { createDashboardRoutes } from './modules/dashboard/routes';
@@ -53,6 +55,7 @@ export function createApiRoutes(deps: AppDeps) {
       return c.json(body, databaseOk ? 200 : 503);
     })
     .route('/me', createMeRoutes(deps.auth, deps.db))
+    .route('/account', createAccountRoutes(deps.auth, deps.db))
     .route('/diagnostic', createDiagnosticRoutes(deps.auth, deps.db))
     .route('/dashboard', createDashboardRoutes(deps.auth, deps.db))
     .route('/journeys', createJourneyRoutes(deps.auth, deps.db))
@@ -88,6 +91,23 @@ export function createApp(deps: AppDeps, options: AppOptions = {}) {
         formAction: ["'self'"],
         frameAncestors: ["'none'"],
       },
+      // O app não usa câmera, microfone, localização nem pagamentos do navegador.
+      permissionsPolicy: { camera: [], microphone: [], geolocation: [], payment: [] },
+    }),
+  );
+
+  // Corpo das requisições limitado (a maior entrada válida, um anúncio editado, fica bem abaixo).
+  app.use(
+    '/api/*',
+    bodyLimit({
+      maxSize: 100 * 1024,
+      onError: (c) =>
+        c.json(
+          {
+            error: { code: 'PAYLOAD_TOO_LARGE', message: 'Os dados enviados são grandes demais.' },
+          },
+          413,
+        ),
     }),
   );
 

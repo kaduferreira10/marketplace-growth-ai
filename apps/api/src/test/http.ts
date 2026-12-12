@@ -63,9 +63,10 @@ export async function signedInClient(app: Pick<Hono, 'request'>, label: string) 
   userCounter += 1;
   const client = createClient(app);
   const email = `${label}-${userCounter}@exemplo.test`;
+  const password = randomUUID();
   const res = await client.request('/api/auth/sign-up/email', {
-    body: { name: `Teste ${label}`, email, password: randomUUID(), acceptTerms: true },
+    body: { name: `Teste ${label}`, email, password, acceptTerms: true },
   });
   if (res.status !== 200) throw new Error(`Falha ao criar a conta de teste (${res.status})`);
-  return { client, email };
+  return { client, email, password };
 }

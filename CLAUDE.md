@@ -113,4 +113,12 @@ Antes de concluir qualquer etapa: `pnpm format:check && pnpm lint && pnpm typech
 - Nunca usar `prisma migrate reset` nem comandos destrutivos em bancos que não sejam de teste sem autorização explícita.
 - Acesso a dados do usuário: sempre `ownedBy(userId, id)` + `requireFound`/`requireAffected` (`apps/api/src/lib/user-scope.ts`).
 
-Scripts administrativos serão adicionados nas próximas etapas.
+### Scripts administrativos
+
+| Comando                                                                                         | O que faz                       |
+| ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| `pnpm admin:plan --email X`                                                                     | Mostra o plano vigente da conta |
+| `pnpm admin:plan --email X --pro --period MONTHLY\|ANNUAL [--start AAAA-MM-DD] [--notes "..."]` | Ativa o Pro manualmente (D-006) |
+| `pnpm admin:plan --email X --free [--notes "..."]`                                              | Volta a conta ao Gratuito       |
+
+Em produção, depois do build: `pnpm --filter @mgai/api admin:plan:prod --email X ...`. Só com autorização do responsável.

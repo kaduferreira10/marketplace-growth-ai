@@ -55,6 +55,8 @@ export function createAuth({ db, email, secret, baseURL }: AuthConfig) {
         // Preenchido pelo servidor no cadastro; o cliente não pode definir diretamente.
         termsAcceptedAt: { type: 'date', required: false, input: false },
       },
+      // Exclusão de conta (RN-13.2): sempre com a senha; os dados saem em cascata.
+      deleteUser: { enabled: true },
     },
 
     session: {
@@ -78,6 +80,16 @@ export function createAuth({ db, email, secret, baseURL }: AuthConfig) {
     hooks: {
       // Cadastro exige aceite explícito dos termos de uso e da política de privacidade (RN-01).
       before: createAuthMiddleware(async (ctx) => {
+        // Excluir a conta exige a senha, mesmo com sessão recente; link por e-mail não é usado.
+        if (
+          ctx.path === '/delete-user' &&
+          (typeof ctx.body?.password !== 'string' || ctx.body.password === '' || ctx.body?.token)
+        ) {
+          throw new APIError('BAD_REQUEST', {
+            code: 'PASSWORD_REQUIRED',
+            message: 'Informe sua senha para excluir a conta.',
+          });
+        }
         if (ctx.path === '/sign-up/email' && ctx.body?.acceptTerms !== true) {
           throw new APIError('BAD_REQUEST', {
             code: 'TERMS_NOT_ACCEPTED',

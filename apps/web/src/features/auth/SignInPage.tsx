@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { AuthLayout, linkClass } from '../../components/layout/AuthLayout';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
@@ -13,6 +13,7 @@ export function SignInPage() {
   const refreshMe = useRefreshMe();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [params] = useSearchParams();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,6 +44,9 @@ export function SignInPage() {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
+        {params.get('conta') === 'excluida' && !error && (
+          <Alert>Sua conta e todos os seus dados foram excluídos.</Alert>
+        )}
         {error && <Alert tone="error">{error}</Alert>}
         <TextField label="E-mail" name="email" type="email" autoComplete="email" required />
         <TextField

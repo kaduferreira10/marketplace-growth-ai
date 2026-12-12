@@ -10,6 +10,8 @@ const MESSAGES: Record<string, string> = {
   INVALID_TOKEN: 'Este link é inválido ou já foi usado. Solicite um novo.',
   TOKEN_EXPIRED: 'Este link expirou. Solicite um novo.',
   EMAIL_ALREADY_VERIFIED: 'Seu e-mail já está confirmado.',
+  INVALID_PASSWORD: 'Senha incorreta.',
+  PASSWORD_REQUIRED: 'Informe sua senha para excluir a conta.',
 };
 
 const GENERIC = 'Não foi possível concluir agora. Tente novamente em instantes.';

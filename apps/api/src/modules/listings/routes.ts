@@ -5,6 +5,7 @@ import type { AiDeps } from '../../ai/provider';
 import type { Auth } from '../../lib/auth';
 import type { Database } from '../../lib/prisma';
 import { jsonBody, queryParams } from '../../lib/validation';
+import { aiRateLimit } from '../../middleware/rate-limit';
 import { requireAuth, type AuthEnv } from '../../middleware/session';
 import { createListingService } from './service';
 
@@ -18,7 +19,7 @@ export function createListingRoutes(auth: Auth, db: Database, ai: AiDeps) {
     .get('/', queryParams(listQuery), async (c) =>
       c.json(await service.list(c.get('user').id, c.req.valid('query').productId)),
     )
-    .post('/generate', jsonBody(listingGenerateSchema), async (c) =>
+    .post('/generate', aiRateLimit(), jsonBody(listingGenerateSchema), async (c) =>
       c.json(await service.generate(c.get('user').id, c.req.valid('json')), 201),
     )
     .get('/:id', async (c) => c.json(await service.get(c.get('user').id, c.req.param('id'))))

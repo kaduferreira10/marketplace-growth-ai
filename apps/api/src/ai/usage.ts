@@ -1,5 +1,6 @@
 import type { AiFeature } from '../generated/prisma/enums';
 import { AppError } from '../lib/errors';
+import { effectivePlan } from '../lib/plan';
 import type { Database } from '../lib/prisma';
 import type { UserId } from '../lib/user-scope';
 import type { AiLimits, LlmUsage } from './provider';
@@ -21,14 +22,12 @@ export function monthWindow(now: Date) {
 /** Tentativas de gerar a análise inicial por mês (provisório, D-026). */
 export const ONBOARDING_ATTEMPTS_PER_MONTH = 5;
 
-/** Plano vigente: Pro ativo e dentro da validade; senão, Gratuito. */
 async function currentPlan(db: Database, userId: UserId, now: Date) {
   const sub = await db.subscription.findUnique({
     where: { userId },
     select: { plan: true, status: true, endsAt: true },
   });
-  const active = sub?.status === 'ACTIVE' && (!sub.endsAt || sub.endsAt > now);
-  return active && sub ? sub.plan : 'FREE';
+  return effectivePlan(sub, now);
 }
 
 /** Recursos com limite mensal por plano e o que conta como uso (só chamadas com sucesso). */

@@ -5,6 +5,7 @@ import type { AiDeps } from '../../ai/provider';
 import type { Auth } from '../../lib/auth';
 import type { Database } from '../../lib/prisma';
 import { jsonBody } from '../../lib/validation';
+import { aiRateLimit } from '../../middleware/rate-limit';
 import { requireAuth, type AuthEnv } from '../../middleware/session';
 import { createProposalService } from './proposals';
 import { createStrategistService } from './service';
@@ -12,6 +13,7 @@ import { createStrategistService } from './service';
 export function createStrategistRoutes(auth: Auth, db: Database, ai: AiDeps) {
   const service = createStrategistService(db, ai);
   const proposals = createProposalService(db);
+  const rateLimit = aiRateLimit();
   return (
     new Hono<AuthEnv>()
       .use(requireAuth(auth))
@@ -19,7 +21,7 @@ export function createStrategistRoutes(auth: Auth, db: Database, ai: AiDeps) {
       .get('/initial-analysis', async (c) =>
         c.json(await service.getInitialAnalysis(c.get('user').id)),
       )
-      .post('/initial-analysis', async (c) =>
+      .post('/initial-analysis', rateLimit, async (c) =>
         c.json(await service.generateInitialAnalysis(c.get('user').id)),
       )
       /** Confirma uma sugestão do estrategista: só então o dado é gravado (RN-05). */
@@ -52,19 +54,24 @@ export function createStrategistRoutes(auth: Auth, db: Database, ai: AiDeps) {
        * Envia uma mensagem e devolve a resposta em streaming (Server-Sent Events).
        * Conversa inexistente (404) e limite atingido (429) respondem JSON antes do streaming.
        */
-      .post('/conversations/:id/messages', jsonBody(strategistMessageSchema), async (c) => {
-        const reply = await service.prepareReply(
-          c.get('user').id,
-          c.req.param('id'),
-          c.req.valid('json').content,
-        );
-        return streamSSE(c, async (stream) => {
-          const abort = new AbortController();
-          stream.onAbort(() => abort.abort());
-          for await (const event of reply(abort.signal)) {
-            await stream.writeSSE({ event: event.type, data: JSON.stringify(event) });
-          }
-        });
-      })
+      .post(
+        '/conversations/:id/messages',
+        rateLimit,
+        jsonBody(strategistMessageSchema),
+        async (c) => {
+          const reply = await service.prepareReply(
+            c.get('user').id,
+            c.req.param('id'),
+            c.req.valid('json').content,
+          );
+          return streamSSE(c, async (stream) => {
+            const abort = new AbortController();
+            stream.onAbort(() => abort.abort());
+            for await (const event of reply(abort.signal)) {
+              await stream.writeSSE({ event: event.type, data: JSON.stringify(event) });
+            }
+          });
+        },
+      )
   );
 }
